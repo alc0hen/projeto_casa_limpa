@@ -1,0 +1,331 @@
+import os
+import json
+import random
+from datetime import datetime
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+import gspread
+from gspread.exceptions import WorksheetNotFound
+from google.oauth2.service_account import Credentials
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "fallback-secret-key")
+
+# Database setup mapping
+SHEET_ID = os.getenv("GOOGLE_SHEET_ID")
+CREDS_JSON = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
+
+INITIAL_RESIDENTS = [
+    ["id", "nome", "turnos_presentes"],
+    ["M01", "Alex", ""], ["M02", "Grazy", ""],
+    ["M03", "Alice", ""], ["M04", "Tokyo", ""],
+    ["M05", "Melqui", ""]
+]
+
+INITIAL_TASKS = [
+    ["id", "nome_tarefa", "periodicidade", "turno_momento", "peso", "depende_de", "restricao_pessoa"],
+    ["T01", "Lavar a louça (Manhã)", "daily", "manha", 3, "", ""],
+    ["T02", "Limpar a pia (Manhã)", "daily", "manha", 1, "T01", "same_person"],
+    ["T03", "Guardar a louça (Manhã)", "daily", "manha", 2, "T01", "different_person"],
+    ["T04", "Lavar a louça (Tarde)", "daily", "tarde", 3, "", ""],
+    ["T05", "Limpar a pia (Tarde)", "daily", "tarde", 1, "T04", "same_person"],
+    ["T06", "Guardar a louça (Tarde)", "daily", "tarde", 2, "T04", "different_person"],
+    ["T07", "Lavar a louça (Noite)", "daily", "noite", 3, "", ""],
+    ["T08", "Limpar a pia (Noite)", "daily", "noite", 1, "T07", "same_person"],
+    ["T09", "Guardar a louça (Noite)", "daily", "noite", 2, "T07", "different_person"],
+    ["T10", "Limpar o fogão (Meio da Semana)", "midweek", "livre", 4, "", ""],
+    ["T11", "Limpar o fogão (Fim de Semana)", "weekend", "livre", 4, "", ""],
+    ["T12", "Tirar o lixo (Manhã)", "daily", "manha", 1, "", ""],
+    ["T13", "Tirar o lixo (Noite)", "daily", "noite", 1, "", ""],
+    ["T14", "Lavar a lixeira", "weekly_when_dirty", "livre", 3, "", ""],
+    ["T15", "Varrer a casa e o teto", "every_2_days", "livre", 3, "", ""],
+    ["T16", "Lavar a pá de lixo", "after_sweeping", "livre", 1, "T15", "same_person"],
+    ["T17", "Passar pano / Lavar o chão", "after_sweeping", "livre", 4, "T15", "different_person"],
+    ["T18", "Lavar panos de chão e de prato", "every_3_days", "livre", 3, "", ""],
+    ["T19", "Lavar o banheiro", "weekly", "livre", 5, "", ""],
+    ["T20", "Limpar eletrodomésticos (Air Fryer, etc)", "weekly", "livre", 3, "", ""],
+    ["T21", "Limpar os armários", "weekly", "livre", 4, "", ""],
+    ["T22", "Limpar a geladeira", "weekly", "livre", 5, "", ""]
+]
+
+
+def get_google_sheets_client():
+    scopes = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"]
+    try:
+        creds_dict = json.loads(CREDS_JSON)
+        creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
+        return gspread.authorize(creds)
+    except Exception as e:
+        print(f"Error authenticating: {e}")
+        return None
+
+
+def setup_database_if_needed(sheet):
+    """Fallback only: creates sheets if they are literally missing."""
+    for title, data in [("tab_moradores", INITIAL_RESIDENTS),
+                        ("tab_tarefas", INITIAL_TASKS),
+                        ("tab_historico", [["data", "id_tarefa", "id_morador", "concluido"]])]:
+        try:
+            ws = sheet.worksheet(title)
+        except WorksheetNotFound:
+            ws = sheet.add_worksheet(title=title, rows=100, cols=10)
+        if not ws.get_all_values():
+            ws.append_rows(data)
+    return sheet.worksheet("tab_moradores").get_all_records(), \
+        sheet.worksheet("tab_tarefas").get_all_records(), \
+        sheet.worksheet("tab_historico").get_all_records()
+
+
+def records_from_values(values):
+    """Helper to parse raw API rows into dictionaries locally."""
+    if not values or len(values) < 2: return []
+    headers = values[0]
+    return [dict(zip(headers, row + [''] * (len(headers) - len(row)))) for row in values[1:]]
+
+
+def get_data_batch():
+    """ULTRA-OPTIMIZED: Fetches all database tabs in exactly ONE single API call."""
+    client = get_google_sheets_client()
+    if not client: return None, [], [], []
+    sheet = client.open_by_key(SHEET_ID)
+    try:
+        res = sheet.values_batch_get(['tab_moradores!A:Z', 'tab_tarefas!A:Z', 'tab_historico!A:Z'])
+        vr = res.get('valueRanges', [])
+        return (sheet,
+                records_from_values(vr[0].get('values', [])),
+                records_from_values(vr[1].get('values', [])),
+                records_from_values(vr[2].get('values', [])))
+    except Exception:
+        # Fallback to setup only if tabs don't exist yet
+        m, t, h = setup_database_if_needed(sheet)
+        return sheet, m, t, h
+
+
+def calculate_days_diff(date_str, today_date):
+    try:
+        return (today_date - datetime.strptime(date_str, '%Y-%m-%d').date()).days
+    except ValueError:
+        return 999
+
+
+def is_task_due(task, history_records, today_date):
+    task_id, periodicity = task['id'], task['periodicidade']
+    if periodicity == 'daily': return True
+
+    weekday = today_date.weekday()
+    last_exec_date_str = next((r['data'] for r in reversed(history_records) if r['id_tarefa'] == task_id), None)
+
+    if not last_exec_date_str:
+        if periodicity == 'midweek': return weekday in [2, 3]
+        if periodicity == 'weekend': return weekday in [5, 6]
+        return True
+
+    days = calculate_days_diff(last_exec_date_str, today_date)
+    if periodicity == 'every_2_days' and days >= 2: return True
+    if periodicity == 'every_3_days' and days >= 3: return True
+    if periodicity in ['weekly', 'weekly_when_dirty'] and days >= 7: return True
+    if periodicity == 'midweek' and weekday in [2, 3] and days >= 4: return True
+    if periodicity == 'weekend' and weekday in [5, 6] and days >= 4: return True
+    return False
+
+
+def get_task_depth(task_id, tasks_dict, current_depth=0):
+    task = tasks_dict.get(task_id)
+    if not task or not task.get('depende_de'): return current_depth
+    return get_task_depth(task['depende_de'], tasks_dict, current_depth + 1)
+
+
+@app.route("/", methods=["GET"])
+def index():
+    if not CREDS_JSON: return "Configuração GOOGLE_SERVICE_ACCOUNT_JSON vazia.", 500
+
+    sheet, moradores, tarefas, historico = get_data_batch()
+    if not sheet: return "Erro de Conexão Google Sheets.", 500
+
+    today_str = datetime.now().date().isoformat()
+    today_assignments = [r for r in historico if str(r.get('data')) == today_str]
+
+    if today_assignments:
+        tarefa_dict = {str(t['id']): t for t in tarefas}
+        morador_dict = {str(m['id']): m['nome'] for m in moradores}
+
+        dashboard_data = {
+            'weights': {str(m['id']): {'nome': m['nome'], 'score': 0} for m in moradores},
+            'periods': {'Manhã': [], 'Tarde': [], 'Noite': [], 'Horário Livre': []}
+        }
+
+        for assign in today_assignments:
+            t_id, m_id = str(assign.get('id_tarefa')), str(assign.get('id_morador'))
+            task_obj = tarefa_dict.get(t_id)
+            if not task_obj: continue
+
+            turno = task_obj['turno_momento']
+            if turno == 'manha':
+                group = 'Manhã'
+            elif turno == 'tarde':
+                group = 'Tarde'
+            elif turno == 'noite':
+                group = 'Noite'
+            else:
+                group = 'Horário Livre'
+
+            dashboard_data['periods'][group].append({
+                'id_tarefa': t_id,
+                'tarefa': task_obj['nome_tarefa'],
+                'morador': morador_dict.get(m_id, "Desconhecido"),
+                'peso': task_obj['peso'],
+                'concluido': str(assign.get('concluido', 'FALSE')).upper() == 'TRUE'
+            })
+
+            if m_id in dashboard_data['weights']:
+                try:
+                    dashboard_data['weights'][m_id]['score'] += int(task_obj['peso'])
+                except ValueError:
+                    pass
+
+        active_weights = {k: v for k, v in dashboard_data['weights'].items() if v['score'] > 0}
+        return render_template("index.html", generated=True, dashboard=dashboard_data, weights=active_weights)
+
+    else:
+        return render_template("index.html", generated=False, residents=moradores)
+
+
+@app.route("/generate", methods=["POST"])
+def generate():
+    present_manha = request.form.getlist('manha')
+    present_tarde = request.form.getlist('tarde')
+    present_noite = request.form.getlist('noite')
+
+    all_present_set = set(present_manha + present_tarde + present_noite)
+    if not all_present_set:
+        flash("Selecione pelo menos um morador em um dos turnos.")
+        return redirect(url_for('index'))
+
+    sheet, moradores, tarefas, historico = get_data_batch()
+    today_str = datetime.now().date().isoformat()
+
+    # ANTI-DUPLICATION LOCK: Prevents double-submitting tasks for today
+    if any(str(r.get('data')) == today_str for r in historico):
+        flash("As tarefas de hoje já foram geradas! Clique em Refazer Distribuição se quiser alterar.")
+        return redirect(url_for('index'))
+
+    tarefas_dict = {str(t['id']): t for t in tarefas}
+
+    due_tasks = [t for t in tarefas if is_task_due(t, historico, datetime.now().date()) or
+                 ('after_sweeping' in str(t['periodicidade']) and is_task_due(tarefas_dict.get('T15'), historico,
+                                                                              datetime.now().date()))]
+
+    for t in due_tasks:
+        t['depth'] = get_task_depth(t['id'], tarefas_dict)
+        t['parsed_weight'] = int(t['peso']) if str(t['peso']).isdigit() else 0
+    due_tasks.sort(key=lambda x: (x['depth'], -x['parsed_weight']))
+
+    daily_weights = {m_id: 0 for m_id in all_present_set}
+    today_assignments = {}
+
+    last_assignee_map = {}
+    for t in tarefas:
+        for r in reversed(historico):
+            if str(r.get('id_tarefa')) == str(t['id']):
+                last_assignee_map[str(t['id'])] = str(r.get('id_morador'))
+                break
+
+    new_history_rows = []
+
+    for task in due_tasks:
+        task_id = str(task['id'])
+        turno = str(task['turno_momento'])
+
+        if turno == 'manha':
+            candidates = list(present_manha)
+        elif turno == 'tarde':
+            candidates = list(present_tarde)
+        elif turno == 'noite':
+            candidates = list(present_noite)
+        else:
+            candidates = list(all_present_set)
+
+        if not candidates: continue
+
+        original_candidates = list(candidates)
+
+        depende_de = str(task.get('depende_de', '')).strip()
+        restricao_pessoa = str(task.get('restricao_pessoa', '')).strip()
+
+        if depende_de and depende_de != 'None':
+            parent_assignee = today_assignments.get(depende_de)
+            if parent_assignee:
+                if restricao_pessoa == 'same_person' and parent_assignee in candidates:
+                    candidates = [parent_assignee]
+                elif restricao_pessoa == 'different_person' and parent_assignee in candidates:
+                    candidates.remove(parent_assignee)
+            else:
+                continue  # Skip dependent task if parent task was skipped
+
+        last_assignee = last_assignee_map.get(task_id)
+        if last_assignee and last_assignee in candidates and len(candidates) > 1:
+            candidates.remove(last_assignee)
+
+        if not candidates: candidates = original_candidates
+
+        min_weight = min([daily_weights[c] for c in candidates])
+        best_candidates = [c for c in candidates if daily_weights[c] == min_weight]
+        selected_resident = random.choice(best_candidates)
+
+        today_assignments[task_id] = selected_resident
+        daily_weights[selected_resident] += task['parsed_weight']
+
+        new_history_rows.append([today_str, task_id, selected_resident, "FALSE"])
+
+    if new_history_rows:
+        ws_historico = sheet.worksheet("tab_historico")
+        ws_historico.append_rows(new_history_rows)
+
+    return redirect(url_for('index'))
+
+
+@app.route("/toggle", methods=["POST"])
+def toggle_status():
+    data = request.json
+    task_id = data.get('task_id')
+    today_str = datetime.now().date().isoformat()
+
+    client = get_google_sheets_client()
+    sheet = client.open_by_key(SHEET_ID)
+    ws_historico = sheet.worksheet("tab_historico")
+    all_records = ws_historico.get_all_values()
+
+    for i, row in enumerate(all_records):
+        if len(row) >= 3 and row[0] == today_str and row[1] == task_id:
+            current_status = row[3] if len(row) > 3 else "FALSE"
+            new_status = "FALSE" if current_status == "TRUE" else "TRUE"
+            ws_historico.update_cell(i + 1, 4, new_status)
+            return jsonify({"status": "success", "new_state": new_status})
+
+    return jsonify({"status": "error"}), 404
+
+
+@app.route("/reset", methods=["POST"])
+def reset_distribution():
+    client = get_google_sheets_client()
+    sheet = client.open_by_key(SHEET_ID)
+    ws_historico = sheet.worksheet("tab_historico")
+
+    today_str = datetime.now().date().isoformat()
+    all_records = ws_historico.get_all_values()
+    if not all_records: return redirect(url_for('index'))
+
+    kept_rows = [all_records[0]]
+    for row in all_records[1:]:
+        if len(row) > 0 and row[0] != today_str: kept_rows.append(row)
+
+    ws_historico.clear()
+    ws_historico.update("A1", kept_rows)
+    return redirect(url_for('index'))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
