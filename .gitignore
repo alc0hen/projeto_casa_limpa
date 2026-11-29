@@ -2,3 +2,5 @@ credenciais.json
 .env
 .idea
 mime.py
+__pycache__/
+*.pyc

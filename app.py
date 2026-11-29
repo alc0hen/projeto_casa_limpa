@@ -38,17 +38,19 @@ INITIAL_TASKS = [
     ["T09", "Guardar a louça (Noite)", "daily", "noite", 2, "T07", "different_person"],
     ["T10", "Limpar o fogão (Meio da Semana)", "midweek", "livre", 4, "", ""],
     ["T11", "Limpar o fogão (Fim de Semana)", "weekend", "livre", 4, "", ""],
-    ["T12", "Tirar o lixo (Manhã)", "daily", "manha", 1, "", ""],
-    ["T13", "Tirar o lixo (Noite)", "daily", "noite", 1, "", ""],
+    ["T12", "Retirar o lixo", "thrice_weekly", "livre", 2, "", ""],
     ["T14", "Lavar a lixeira", "weekly_when_dirty", "livre", 3, "", ""],
-    ["T15", "Varrer a casa e o teto", "every_2_days", "livre", 3, "", ""],
+    ["T15", "Varrer a casa", "twice_weekly", "livre", 3, "", ""],
     ["T16", "Lavar a pá de lixo", "after_sweeping", "livre", 1, "T15", "same_person"],
     ["T17", "Passar pano / Lavar o chão", "after_sweeping", "livre", 4, "T15", "different_person"],
     ["T18", "Lavar panos de chão e de prato", "every_3_days", "livre", 3, "", ""],
     ["T19", "Lavar o banheiro", "weekly", "livre", 5, "", ""],
     ["T20", "Limpar eletrodomésticos (Air Fryer, etc)", "weekly", "livre", 3, "", ""],
-    ["T21", "Limpar os armários", "weekly", "livre", 4, "", ""],
-    ["T22", "Limpar a geladeira", "weekly", "livre", 5, "", ""]
+    ["T21", "Limpar armários e prateleiras da cozinha", "weekly", "livre", 4, "", ""],
+    ["T22", "Limpar a geladeira", "weekly", "livre", 5, "", ""],
+    ["T23", "Limpar portas e janelas", "weekly", "livre", 4, "", ""],
+    ["T24", "Vasculhar paredes e teto", "biweekly", "livre", 3, "", ""],
+    ["T25", "Limpar varandas", "twice_weekly", "livre", 3, "", ""]
 ]
 
 
@@ -112,6 +114,7 @@ def calculate_days_diff(date_str, today_date):
 
 
 def is_task_due(task, history_records, today_date):
+    if not task: return False
     task_id, periodicity = task['id'], task['periodicidade']
     if periodicity == 'daily': return True
 
@@ -126,7 +129,10 @@ def is_task_due(task, history_records, today_date):
     days = calculate_days_diff(last_exec_date_str, today_date)
     if periodicity == 'every_2_days' and days >= 2: return True
     if periodicity == 'every_3_days' and days >= 3: return True
+    if periodicity == 'thrice_weekly' and days >= 2: return True
+    if periodicity == 'twice_weekly' and days >= 3: return True
     if periodicity in ['weekly', 'weekly_when_dirty'] and days >= 7: return True
+    if periodicity == 'biweekly' and days >= 14: return True
     if periodicity == 'midweek' and weekday in [2, 3] and days >= 4: return True
     if periodicity == 'weekend' and weekday in [5, 6] and days >= 4: return True
     return False
