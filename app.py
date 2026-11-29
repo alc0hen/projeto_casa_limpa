@@ -1,8 +1,8 @@
 import os
 import json
 import random
-from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from datetime import datetime, timedelta
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
 import gspread
 from gspread.exceptions import WorksheetNotFound
 from google.oauth2.service_account import Credentials
@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "fallback-secret-key")
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "casa-limpa-secret-key-2026")
 
 # Database setup mapping
 SHEET_ID = os.getenv("GOOGLE_SHEET_ID")
@@ -53,6 +53,35 @@ INITIAL_TASKS = [
     ["T25", "Limpar varandas", "twice_weekly", "livre", 3, "", ""]
 ]
 
+RESIDENT_PROFILES = {
+    'M01': {'color': '#E50914', 'gradient': 'linear-gradient(135deg, #E50914, #991B1B)', 'icon': 'bi-lightning-charge-fill'},
+    'M02': {'color': '#8B5CF6', 'gradient': 'linear-gradient(135deg, #8B5CF6, #6D28D9)', 'icon': 'bi-star-fill'},
+    'M03': {'color': '#0EA5E9', 'gradient': 'linear-gradient(135deg, #0EA5E9, #0369A1)', 'icon': 'bi-gem'},
+    'M04': {'color': '#10B981', 'gradient': 'linear-gradient(135deg, #10B981, #047857)', 'icon': 'bi-fire'},
+    'M05': {'color': '#F59E0B', 'gradient': 'linear-gradient(135deg, #F59E0B, #B45309)', 'icon': 'bi-shield-fill-check'},
+}
+
+DIAS_SEMANA = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo']
+DIAS_SEMANA_ABREV = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
+
+
+def enrich_resident(m):
+    m_id = str(m.get('id', ''))
+    profile = RESIDENT_PROFILES.get(m_id, {
+        'color': '#6366F1',
+        'gradient': 'linear-gradient(135deg, #6366F1, #4338CA)',
+        'icon': 'bi-person-fill'
+    })
+    nome = str(m.get('nome', 'Morador')).strip()
+    return {
+        'id': m_id,
+        'nome': nome,
+        'initial': nome[0].upper() if nome else 'M',
+        'color': profile['color'],
+        'gradient': profile['gradient'],
+        'icon': profile['icon']
+    }
+
 
 def get_google_sheets_client():
     scopes = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"]
@@ -69,7 +98,8 @@ def setup_database_if_needed(sheet):
     """Fallback only: creates sheets if they are literally missing."""
     for title, data in [("tab_moradores", INITIAL_RESIDENTS),
                         ("tab_tarefas", INITIAL_TASKS),
-                        ("tab_historico", [["data", "id_tarefa", "id_morador", "concluido"]])]:
+                        ("tab_historico", [["data", "id_tarefa", "id_morador", "concluido"]]),
+                        ("tab_presencas", [["data", "id_morador", "manha", "tarde", "noite", "atualizado_em"]])]:
         try:
             ws = sheet.worksheet(title)
         except WorksheetNotFound:
@@ -78,7 +108,8 @@ def setup_database_if_needed(sheet):
             ws.append_rows(data)
     return sheet.worksheet("tab_moradores").get_all_records(), \
         sheet.worksheet("tab_tarefas").get_all_records(), \
-        sheet.worksheet("tab_historico").get_all_records()
+        sheet.worksheet("tab_historico").get_all_records(), \
+        sheet.worksheet("tab_presencas").get_all_records()
 
 
 def records_from_values(values):
@@ -91,19 +122,54 @@ def records_from_values(values):
 def get_data_batch():
     """ULTRA-OPTIMIZED: Fetches all database tabs in exactly ONE single API call."""
     client = get_google_sheets_client()
-    if not client: return None, [], [], []
+    if not client: return None, [], [], [], []
     sheet = client.open_by_key(SHEET_ID)
     try:
-        res = sheet.values_batch_get(['tab_moradores!A:Z', 'tab_tarefas!A:Z', 'tab_historico!A:Z'])
+        res = sheet.values_batch_get(['tab_moradores!A:Z', 'tab_tarefas!A:Z', 'tab_historico!A:Z', 'tab_presencas!A:Z'])
         vr = res.get('valueRanges', [])
         return (sheet,
                 records_from_values(vr[0].get('values', [])),
                 records_from_values(vr[1].get('values', [])),
-                records_from_values(vr[2].get('values', [])))
+                records_from_values(vr[2].get('values', [])),
+                records_from_values(vr[3].get('values', [])))
     except Exception:
         # Fallback to setup only if tabs don't exist yet
-        m, t, h = setup_database_if_needed(sheet)
-        return sheet, m, t, h
+        m, t, h, p = setup_database_if_needed(sheet)
+        return sheet, m, t, h, p
+
+
+def save_presences(sheet, presencas_to_update):
+    """Updates or inserts presence rows in tab_presencas."""
+    ws = sheet.worksheet("tab_presencas")
+    all_rows = ws.get_all_values()
+    headers = ["data", "id_morador", "manha", "tarde", "noite", "atualizado_em"]
+    if not all_rows:
+        all_rows = [headers]
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    index_map = {}
+    for idx, row in enumerate(all_rows[1:], start=1):
+        if len(row) >= 2:
+            index_map[(str(row[0]), str(row[1]))] = idx
+
+    for p in presencas_to_update:
+        key = (str(p['data']), str(p['id_morador']))
+        row_data = [
+            str(p['data']),
+            str(p['id_morador']),
+            "TRUE" if p.get('manha') in [True, 'TRUE', 'true', 1, '1'] else "FALSE",
+            "TRUE" if p.get('tarde') in [True, 'TRUE', 'true', 1, '1'] else "FALSE",
+            "TRUE" if p.get('noite') in [True, 'TRUE', 'true', 1, '1'] else "FALSE",
+            now_str
+        ]
+        if key in index_map:
+            all_rows[index_map[key]] = row_data
+        else:
+            index_map[key] = len(all_rows)
+            all_rows.append(row_data)
+
+    ws.clear()
+    ws.update(range_name='A1', values=all_rows)
 
 
 def calculate_days_diff(date_str, today_date):
@@ -148,8 +214,138 @@ def get_task_depth(task_id, tasks_dict, current_depth=0):
 def index():
     if not CREDS_JSON: return "Configuração GOOGLE_SERVICE_ACCOUNT_JSON vazia.", 500
 
-    sheet, moradores, tarefas, historico = get_data_batch()
+    resident_id = session.get("resident_id")
+    if resident_id:
+        return redirect(url_for('profile'))
+
+    sheet, moradores, tarefas, historico, presencas = get_data_batch()
     if not sheet: return "Erro de Conexão Google Sheets.", 500
+
+    enriched_moradores = [enrich_resident(m) for m in moradores]
+    return render_template("index.html", view="profiles", residents=enriched_moradores)
+
+
+@app.route("/profiles", methods=["GET"])
+def profiles():
+    sheet, moradores, tarefas, historico, presencas = get_data_batch()
+    if not sheet: return "Erro de Conexão Google Sheets.", 500
+
+    enriched_moradores = [enrich_resident(m) for m in moradores]
+    return render_template("index.html", view="profiles", residents=enriched_moradores)
+
+
+@app.route("/select-profile/<resident_id>", methods=["GET", "POST"])
+def select_profile(resident_id):
+    session["resident_id"] = str(resident_id)
+    return redirect(url_for('profile'))
+
+
+@app.route("/switch-profile", methods=["GET"])
+def switch_profile():
+    session.pop("resident_id", None)
+    return redirect(url_for('profiles'))
+
+
+@app.route("/profile", methods=["GET"])
+def profile():
+    resident_id = session.get("resident_id")
+    if not resident_id:
+        return redirect(url_for('profiles'))
+
+    sheet, moradores, tarefas, historico, presencas = get_data_batch()
+    if not sheet: return "Erro de Conexão Google Sheets.", 500
+
+    enriched_moradores = [enrich_resident(m) for m in moradores]
+    current_resident = next((m for m in enriched_moradores if m['id'] == resident_id), None)
+    if not current_resident:
+        session.pop("resident_id", None)
+        return redirect(url_for('profiles'))
+
+    today = datetime.now().date()
+    today_str = today.isoformat()
+    tomorrow = today + timedelta(days=1)
+    tomorrow_str = tomorrow.isoformat()
+
+    tarefa_dict = {str(t['id']): t for t in tarefas}
+    morador_dict = {str(m['id']): m['nome'] for m in moradores}
+
+    # Tarefas de hoje
+    today_assignments = [r for r in historico if str(r.get('data')) == today_str]
+    tasks_generated_today = len(today_assignments) > 0
+
+    my_tasks = []
+    my_score_today = 0
+    my_completed_tasks = 0
+
+    for assign in today_assignments:
+        m_id = str(assign.get('id_morador'))
+        t_id = str(assign.get('id_tarefa'))
+        if m_id == resident_id:
+            task_obj = tarefa_dict.get(t_id)
+            if task_obj:
+                is_done = str(assign.get('concluido', 'FALSE')).upper() == 'TRUE'
+                peso = int(task_obj['peso']) if str(task_obj['peso']).isdigit() else 0
+                my_score_today += peso
+                if is_done: my_completed_tasks += 1
+
+                my_tasks.append({
+                    'id_tarefa': t_id,
+                    'tarefa': task_obj['nome_tarefa'],
+                    'turno': task_obj['turno_momento'],
+                    'peso': peso,
+                    'concluido': is_done
+                })
+
+    # Agenda dos próximos 7 dias (começando por amanhã)
+    week_days = []
+    for i in range(1, 8):
+        day = today + timedelta(days=i)
+        d_str = day.isoformat()
+        pres = next((p for p in presencas if str(p.get('id_morador')) == resident_id and str(p.get('data')) == d_str), None)
+
+        manha_val = str(pres.get('manha', 'FALSE')).upper() == 'TRUE' if pres else False
+        tarde_val = str(pres.get('tarde', 'FALSE')).upper() == 'TRUE' if pres else False
+        noite_val = str(pres.get('noite', 'FALSE')).upper() == 'TRUE' if pres else False
+        has_resp = pres is not None
+
+        week_days.append({
+            'data': d_str,
+            'dia_nome': DIAS_SEMANA[day.weekday()],
+            'dia_abrev': DIAS_SEMANA_ABREV[day.weekday()],
+            'data_curta': day.strftime('%d/%m'),
+            'is_tomorrow': (i == 1),
+            'manha': manha_val,
+            'tarde': tarde_val,
+            'noite': noite_val,
+            'respondido': has_resp,
+            'estara_fora': has_resp and not (manha_val or tarde_val or noite_val)
+        })
+
+    tomorrow_info = week_days[0]
+
+    return render_template(
+        "index.html",
+        view="profile",
+        morador=current_resident,
+        residents=enriched_moradores,
+        today_str=today_str,
+        my_tasks=my_tasks,
+        my_score_today=my_score_today,
+        my_completed_tasks=my_completed_tasks,
+        tasks_generated_today=tasks_generated_today,
+        tomorrow_info=tomorrow_info,
+        week_days=week_days
+    )
+
+
+@app.route("/dashboard", methods=["GET"])
+def dashboard():
+    sheet, moradores, tarefas, historico, presencas = get_data_batch()
+    if not sheet: return "Erro de Conexão Google Sheets.", 500
+
+    enriched_moradores = [enrich_resident(m) for m in moradores]
+    current_resident_id = session.get("resident_id")
+    current_resident = next((m for m in enriched_moradores if m['id'] == current_resident_id), None)
 
     today_str = datetime.now().date().isoformat()
     today_assignments = [r for r in historico if str(r.get('data')) == today_str]
@@ -159,7 +355,7 @@ def index():
         morador_dict = {str(m['id']): m['nome'] for m in moradores}
 
         dashboard_data = {
-            'weights': {str(m['id']): {'nome': m['nome'], 'score': 0} for m in moradores},
+            'weights': {str(m['id']): {'nome': m['nome'], 'score': 0, 'initial': m['initial'], 'color': m['color']} for m in enriched_moradores},
             'periods': {'Manhã': [], 'Tarde': [], 'Noite': [], 'Horário Livre': []}
         }
 
@@ -169,19 +365,16 @@ def index():
             if not task_obj: continue
 
             turno = task_obj['turno_momento']
-            if turno == 'manha':
-                group = 'Manhã'
-            elif turno == 'tarde':
-                group = 'Tarde'
-            elif turno == 'noite':
-                group = 'Noite'
-            else:
-                group = 'Horário Livre'
+            if turno == 'manha': group = 'Manhã'
+            elif turno == 'tarde': group = 'Tarde'
+            elif turno == 'noite': group = 'Noite'
+            else: group = 'Horário Livre'
 
             dashboard_data['periods'][group].append({
                 'id_tarefa': t_id,
                 'tarefa': task_obj['nome_tarefa'],
                 'morador': morador_dict.get(m_id, "Desconhecido"),
+                'morador_id': m_id,
                 'peso': task_obj['peso'],
                 'concluido': str(assign.get('concluido', 'FALSE')).upper() == 'TRUE'
             })
@@ -193,10 +386,61 @@ def index():
                     pass
 
         active_weights = {k: v for k, v in dashboard_data['weights'].items() if v['score'] > 0}
-        return render_template("index.html", generated=True, dashboard=dashboard_data, weights=active_weights)
-
+        return render_template(
+            "index.html",
+            view="dashboard",
+            generated=True,
+            dashboard=dashboard_data,
+            weights=active_weights,
+            morador=current_resident,
+            residents=enriched_moradores,
+            today_str=today_str
+        )
     else:
-        return render_template("index.html", generated=False, residents=moradores)
+        # Pre-seleciona presenças salvas para hoje em tab_presencas
+        today_presences = [p for p in presencas if str(p.get('data')) == today_str]
+        pre_selected = {
+            'manha': [str(p['id_morador']) for p in today_presences if str(p.get('manha', '')).upper() == 'TRUE'],
+            'tarde': [str(p['id_morador']) for p in today_presences if str(p.get('tarde', '')).upper() == 'TRUE'],
+            'noite': [str(p['id_morador']) for p in today_presences if str(p.get('noite', '')).upper() == 'TRUE']
+        }
+
+        return render_template(
+            "index.html",
+            view="dashboard",
+            generated=False,
+            residents=enriched_moradores,
+            pre_selected=pre_selected,
+            morador=current_resident,
+            today_str=today_str
+        )
+
+
+@app.route("/api/presence", methods=["POST"])
+def api_presence():
+    data = request.json or {}
+    m_id = str(data.get("id_morador") or session.get("resident_id") or "")
+    if not m_id:
+        return jsonify({"status": "error", "message": "Morador não identificado"}), 400
+
+    days = data.get("days", [])
+    if not days:
+        return jsonify({"status": "error", "message": "Nenhum dia enviado"}), 400
+
+    records = []
+    for d in days:
+        records.append({
+            "data": str(d.get("data")),
+            "id_morador": m_id,
+            "manha": d.get("manha", False),
+            "tarde": d.get("tarde", False),
+            "noite": d.get("noite", False)
+        })
+
+    client = get_google_sheets_client()
+    sheet = client.open_by_key(SHEET_ID)
+    save_presences(sheet, records)
+    return jsonify({"status": "success", "message": "Presenças salvas com sucesso!"})
 
 
 @app.route("/generate", methods=["POST"])
@@ -208,15 +452,28 @@ def generate():
     all_present_set = set(present_manha + present_tarde + present_noite)
     if not all_present_set:
         flash("Selecione pelo menos um morador em um dos turnos.")
-        return redirect(url_for('index'))
+        return redirect(url_for('dashboard'))
 
-    sheet, moradores, tarefas, historico = get_data_batch()
+    sheet, moradores, tarefas, historico, presencas = get_data_batch()
     today_str = datetime.now().date().isoformat()
 
     # ANTI-DUPLICATION LOCK: Prevents double-submitting tasks for today
     if any(str(r.get('data')) == today_str for r in historico):
         flash("As tarefas de hoje já foram geradas! Clique em Refazer Distribuição se quiser alterar.")
-        return redirect(url_for('index'))
+        return redirect(url_for('dashboard'))
+
+    # Sincroniza presença de hoje na tab_presencas
+    today_sync = []
+    for m in moradores:
+        mid = str(m['id'])
+        today_sync.append({
+            'data': today_str,
+            'id_morador': mid,
+            'manha': mid in present_manha,
+            'tarde': mid in present_tarde,
+            'noite': mid in present_noite
+        })
+    save_presences(sheet, today_sync)
 
     tarefas_dict = {str(t['id']): t for t in tarefas}
 
@@ -269,7 +526,7 @@ def generate():
                 elif restricao_pessoa == 'different_person' and parent_assignee in candidates:
                     candidates.remove(parent_assignee)
             else:
-                continue  # Skip dependent task if parent task was skipped
+                continue
 
         last_assignee = last_assignee_map.get(task_id)
         if last_assignee and last_assignee in candidates and len(candidates) > 1:
@@ -290,7 +547,7 @@ def generate():
         ws_historico = sheet.worksheet("tab_historico")
         ws_historico.append_rows(new_history_rows)
 
-    return redirect(url_for('index'))
+    return redirect(url_for('dashboard'))
 
 
 @app.route("/toggle", methods=["POST"])
@@ -322,15 +579,15 @@ def reset_distribution():
 
     today_str = datetime.now().date().isoformat()
     all_records = ws_historico.get_all_values()
-    if not all_records: return redirect(url_for('index'))
+    if not all_records: return redirect(url_for('dashboard'))
 
     kept_rows = [all_records[0]]
     for row in all_records[1:]:
         if len(row) > 0 and row[0] != today_str: kept_rows.append(row)
 
     ws_historico.clear()
-    ws_historico.update("A1", kept_rows)
-    return redirect(url_for('index'))
+    ws_historico.update(range_name="A1", values=kept_rows)
+    return redirect(url_for('dashboard'))
 
 
 if __name__ == "__main__":

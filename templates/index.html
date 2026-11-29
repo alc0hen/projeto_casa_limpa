@@ -1,51 +1,318 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão de Tarefas</title>
+    <title>Casa Limpa | Gestão Inteligente</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
     <style>
-        :root { --brand-primary: #6366f1; --brand-secondary: #8b5cf6; --text-dark: #1f2937; }
-        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); min-height: 100vh; color: var(--text-dark); padding-bottom: 3rem; }
-        .glass-card { background: rgba(255, 255, 255, 0.95); border-radius: 24px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05); }
-        .app-header { padding: 2rem 0; text-align: center; margin-bottom: 2rem; }
-        .header-icon { font-size: 2.5rem; background: -webkit-linear-gradient(45deg, var(--brand-primary), var(--brand-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        :root {
+            --netflix-black: #141414;
+            --netflix-dark: #181818;
+            --netflix-card: #222226;
+            --netflix-red: #E50914;
+            --brand-primary: #6366f1;
+            --brand-secondary: #8b5cf6;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
 
-        .resident-card { background: #fff; border-radius: 20px; border: 2px solid #f3f4f6; transition: 0.3s; padding: 1.5rem; text-align: center; }
-        .avatar { width: 64px; height: 64px; border-radius: 50%; background: #f3f4f6; color: var(--brand-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; margin: 0 auto 1rem; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--netflix-black);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding-bottom: 4rem;
+        }
 
-        .shift-checkbox:checked + .shift-label { background-color: var(--brand-primary); color: white; border-color: var(--brand-primary); }
-        .shift-label { border-radius: 20px; font-size: 0.85rem; padding: 0.4rem 0.8rem; font-weight: 600; cursor: pointer; border: 1px solid #dee2e6; color: #6c757d; transition: all 0.2s; }
-        .shift-label:hover { background-color: #f8f9fa; }
+        /* Glassmorphism Cards */
+        .netflix-card {
+            background: var(--netflix-card);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
 
-        .btn-gradient { background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%); border: none; color: white; padding: 14px 28px; border-radius: 14px; font-weight: 600; transition: 0.3s; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); width: 100%; }
-        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4); color: white;}
+        /* Netflix Profile Avatars */
+        .profile-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
 
-        .score-card { background: white; border-radius: 16px; padding: 1rem 1.5rem; border: 1px solid #f3f4f6; text-align: center; }
-        .score-value { font-size: 2rem; font-weight: 700; color: var(--brand-primary); line-height: 1; }
+        .profile-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            transition: all 0.25s ease-in-out;
+            cursor: pointer;
+        }
 
-        .task-item { background: white; border-radius: 12px; padding: 1rem; margin-bottom: 0.75rem; border-left: 5px solid var(--brand-primary); box-shadow: 0 2px 10px rgba(0,0,0,0.02); display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
-        .task-item.completed { border-left-color: #10b981; opacity: 0.7; }
-        .task-item.completed .task-text { text-decoration: line-through; color: #6b7280; }
+        .profile-card:hover {
+            color: #ffffff;
+            transform: scale(1.08);
+        }
 
-        .btn-check-task { border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 2px solid #dee2e6; background: white; color: #dee2e6; cursor: pointer; transition: 0.2s; padding: 0;}
-        .btn-check-task.active { background: #10b981; border-color: #10b981; color: white; }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #ffffff;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 3px solid transparent;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        .profile-card:hover .profile-avatar {
+            border-color: #ffffff;
+            box-shadow: 0 12px 35px rgba(255, 255, 255, 0.2);
+        }
+
+        .profile-name {
+            margin-top: 0.85rem;
+            font-size: 1.15rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Top Bar */
+        .top-navbar {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .avatar-sm {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        /* Shift Badges & Toggles */
+        .shift-checkbox:checked + .shift-label {
+            background-color: var(--netflix-red);
+            color: white;
+            border-color: var(--netflix-red);
+            box-shadow: 0 0 12px rgba(229, 9, 20, 0.4);
+        }
+
+        .shift-label {
+            border-radius: 14px;
+            font-size: 0.85rem;
+            padding: 0.45rem 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: #d1d5db;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .shift-label:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        /* Task Items */
+        .task-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 1.1rem;
+            margin-bottom: 0.85rem;
+            border-left: 5px solid var(--netflix-red);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left-width: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .task-item.completed {
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.06);
+            opacity: 0.65;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .btn-check-task {
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .btn-check-task.active {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Buttons */
+        .btn-netflix {
+            background: var(--netflix-red);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.75rem;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-netflix:hover {
+            background: #b81d24;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
+        }
+
+        .btn-netflix-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #d1d5db;
+            font-weight: 500;
+            border-radius: 12px;
+            padding: 0.5rem 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .btn-netflix-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .score-pill {
+            background: rgba(229, 9, 20, 0.15);
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            color: #ff6b6b;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Week planning accordion */
+        .day-planner-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .pulse-notification {
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(229, 9, 20, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(229, 9, 20, 0); }
+        }
     </style>
 </head>
 <body>
 
+    <!-- ==================== VIEW 1: NETFLIX PROFILE SELECTION ==================== -->
+    {% if view == 'profiles' %}
+    <div class="container py-5 text-center">
+        <div class="my-4">
+            <h1 class="display-4 fw-bold mb-2">Quem está acessando?</h1>
+            <p class="text-secondary fs-5">Escolha seu perfil para ver suas tarefas e antecipar sua presença</p>
+        </div>
+
+        <div class="profile-container my-5">
+            {% for r in residents %}
+            <a href="/select-profile/{{ r.id }}" class="profile-card">
+                <div class="profile-avatar" style="background: {{ r.gradient }};">
+                    {{ r.initial }}
+                </div>
+                <div class="profile-name">{{ r.nome }}</div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="mt-5 pt-4">
+            <a href="/dashboard" class="btn btn-netflix-outline px-4 py-2">
+                <i class="bi bi-display me-2"></i> Ver Painel Geral da Casa (Modo Compartilhado)
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 2: PRIVATE RESIDENT PROFILE ==================== -->
+    {% elif view == 'profile' %}
+    <div class="top-navbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="avatar-sm" style="background: {{ morador.gradient }};">
+                    {{ morador.initial }}
+                </div>
+                <div>
+                    <h5 class="m-0 fw-bold">{{ morador.nome }}</h5>
+                    <small class="text-secondary">Perfil Ativo</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" id="btnNotification" class="btn btn-netflix-outline btn-sm" onclick="enableNotifications()">
+                    <i class="bi bi-bell-fill me-1"></i> Notificações
+                </button>
+                <a href="/dashboard" class="btn btn-netflix-outline btn-sm">
+                    <i class="bi bi-house-door me-1"></i> Painel Geral
+                </a>
+                <a href="/switch-profile" class="btn btn-netflix-outline btn-sm">
+                    <i class="bi bi-arrow-left-right me-1"></i> Trocar Perfil
+                </a>
+            </div>
+        </div>
+    </div>
+
     <div class="container">
+        <!-- Toast / Flashes -->
         {% with messages = get_flashed_messages() %}
           {% if messages %}
-            <div class="mt-4">
+            <div class="mb-4">
                 {% for message in messages %}
-                <div class="alert alert-warning alert-dismissible fade show shadow-sm" style="border-radius: 12px;" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ message }}
+                <div class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
                 {% endfor %}
@@ -53,82 +320,249 @@
           {% endif %}
         {% endwith %}
 
-        {% if not generated %}
-            <div class="app-header">
-                <i class="bi bi-brightness-alt-high-fill header-icon"></i>
-                <h2 class="fw-bold m-0">Bom dia!</h2>
-                <p class="text-muted mt-2">Quem está em casa hoje em cada turno?</p>
-            </div>
+        <!-- Seção Principal: "Hoje você foi escalado para:" -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-lg-7">
+                <div class="netflix-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <span class="badge bg-danger mb-2 px-3 py-1 text-uppercase" style="letter-spacing: 1px;">Escala de Hoje</span>
+                            <h3 class="fw-bold m-0">Hoje você foi escalado para:</h3>
+                        </div>
+                        {% if tasks_generated_today and my_tasks %}
+                        <div class="score-pill">
+                            <i class="bi bi-lightning-fill me-1"></i> {{ my_score_today }} pts
+                        </div>
+                        {% endif %}
+                    </div>
 
-            <div class="row justify-content-center">
-                <div class="col-12 col-lg-10">
-                    <div class="glass-card p-4 p-md-5">
-                        <form action="/generate" method="POST" id="generateForm" onsubmit="return validateForm()">
-                            <div class="row g-4 mb-5">
-                                {% for r in residents %}
-                                <div class="col-12 col-md-6 col-lg-4">
-                                    <div class="resident-card shadow-sm h-100">
-                                        <div class="avatar">{{ r.nome[0]|upper }}</div>
-                                        <h5 class="fw-bold mb-3">{{ r.nome }}</h5>
-
-                                        <div class="d-flex justify-content-center gap-2">
-                                            <div>
-                                                <input type="checkbox" name="manha" value="{{ r.id }}" class="btn-check shift-checkbox" id="m_{{ r.id }}" autocomplete="off">
-                                                <label class="shift-label" for="m_{{ r.id }}">Manhã</label>
-                                            </div>
-                                            <div>
-                                                <input type="checkbox" name="tarde" value="{{ r.id }}" class="btn-check shift-checkbox" id="t_{{ r.id }}" autocomplete="off">
-                                                <label class="shift-label" for="t_{{ r.id }}">Tarde</label>
-                                            </div>
-                                            <div>
-                                                <input type="checkbox" name="noite" value="{{ r.id }}" class="btn-check shift-checkbox" id="n_{{ r.id }}" autocomplete="off">
-                                                <label class="shift-label" for="n_{{ r.id }}">Noite</label>
+                    {% if tasks_generated_today %}
+                        {% if my_tasks %}
+                            <div class="mb-3 text-secondary small">
+                                <span id="completedCounter">{{ my_completed_tasks }}</span> de {{ my_tasks|length }} concluídas
+                            </div>
+                            <div class="task-list">
+                                {% for task in my_tasks %}
+                                <div class="task-item {% if task.concluido %}completed{% endif %}" id="task_card_{{ task.id_tarefa }}">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <button type="button"
+                                                class="btn-check-task {% if task.concluido %}active{% endif %}"
+                                                onclick="toggleTaskStatus('{{ task.id_tarefa }}', this, '{{ task.tarefa|replace("'", "\\'") }}')">
+                                            <i class="bi bi-check-lg" style="font-size: 1.3rem;"></i>
+                                        </button>
+                                        <div>
+                                            <div class="task-text fw-medium fs-5 text-white">{{ task.tarefa }}</div>
+                                            <div class="d-flex gap-2 mt-1">
+                                                <span class="badge bg-dark border border-secondary text-secondary">
+                                                    {% if task.turno == 'manha' %} Manhã
+                                                    {% elif task.turno == 'tarde' %} Tarde
+                                                    {% elif task.turno == 'noite' %} Noite
+                                                    {% else %} Horário Livre {% endif %}
+                                                </span>
+                                                <span class="badge bg-dark border border-secondary text-secondary">Peso {{ task.peso }}</span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 {% endfor %}
                             </div>
-                            <button type="submit" class="btn-gradient" id="btnSubmit">
-                                <i class="bi bi-magic me-2"></i> Distribuir Tarefas Justamente
-                            </button>
-                        </form>
-                    </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-cup-hot-fill text-warning" style="font-size: 3rem;"></i>
+                                <h5 class="fw-bold mt-3">Você está livre hoje!</h5>
+                                <p class="text-secondary">Nenhuma tarefa foi escalada para você no sorteio de hoje. Aproveite o descanso!</p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-hourglass-split text-secondary" style="font-size: 3rem;"></i>
+                            <h5 class="fw-bold mt-3">Tarefas ainda não sorteadas</h5>
+                            <p class="text-secondary">A escala do dia ainda não foi gerada. Você pode antecipar sua presença ao lado para o próximo sorteio!</p>
+                            <a href="/dashboard" class="btn btn-netflix-outline mt-2">
+                                <i class="bi bi-magic me-2"></i> Abrir Painel de Sorteio
+                            </a>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
 
-        {% else %}
-            <div class="app-header mb-4 pb-0">
-                <i class="bi bi-check2-circle header-icon"></i>
-                <h2 class="fw-bold m-0">Tarefas do Dia</h2>
+            <!-- Seção de Presença: Amanhã + Semana Toda -->
+            <div class="col-12 col-lg-5">
+                <div class="netflix-card p-4 mb-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-calendar2-week-fill text-danger fs-4"></i>
+                        <h4 class="fw-bold m-0">Antecipar Presença</h4>
+                    </div>
+
+                    <!-- Pergunta Rápida: Amanhã -->
+                    <div class="p-3 rounded-4 bg-dark border border-secondary border-opacity-25 mb-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge bg-danger bg-opacity-25 text-danger px-2 py-1 mb-1">Amanhã</span>
+                                <h5 class="fw-bold m-0">Você estará em casa amanhã?</h5>
+                                <small class="text-secondary">{{ tomorrow_info.dia_nome }}, {{ tomorrow_info.data_curta }}</small>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="d-flex gap-2 mb-3">
+                                <button type="button" class="btn btn-sm btn-outline-light flex-fill" onclick="setTomorrowPresence(true)">
+                                    <i class="bi bi-check-circle me-1"></i> Sim, estarei
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" onclick="setTomorrowPresence(false)">
+                                    <i class="bi bi-x-circle me-1"></i> Estarei fora
+                                </button>
+                            </div>
+
+                            <div id="tomorrowShiftsSection">
+                                <label class="small text-secondary mb-2 d-block">Quais turnos?</label>
+                                <div class="d-flex gap-2">
+                                    <div class="flex-fill">
+                                        <input type="checkbox" class="btn-check shift-checkbox" id="tm_manha" {% if tomorrow_info.manha %}checked{% endif %}>
+                                        <label class="shift-label w-100 text-center" for="tm_manha">☀️ Manhã</label>
+                                    </div>
+                                    <div class="flex-fill">
+                                        <input type="checkbox" class="btn-check shift-checkbox" id="tm_tarde" {% if tomorrow_info.tarde %}checked{% endif %}>
+                                        <label class="shift-label w-100 text-center" for="tm_tarde">🌤️ Tarde</label>
+                                    </div>
+                                    <div class="flex-fill">
+                                        <input type="checkbox" class="btn-check shift-checkbox" id="tm_noite" {% if tomorrow_info.noite %}checked{% endif %}>
+                                        <label class="shift-label w-100 text-center" for="tm_noite">🌙 Noite</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-netflix w-100 mt-3" id="btnSaveTomorrow" data-date="{{ tomorrow_info.data }}" onclick="saveTomorrow()">
+                                <i class="bi bi-floppy me-2"></i> Confirmar Presença de Amanhã
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Accordion: Planejar a Semana Toda -->
+                    <div class="accordion accordion-flush" id="accordionSemana">
+                        <div class="accordion-item bg-transparent border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-transparent text-white px-0 shadow-none border-top border-secondary border-opacity-25 pt-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSemana">
+                                    <i class="bi bi-calendar3 me-2 text-danger"></i>
+                                    <span class="fw-semibold">Planejar a semana toda (Próximos 7 dias)</span>
+                                </button>
+                            </h2>
+                            <div id="collapseSemana" class="accordion-collapse collapse" data-bs-parent="#accordionSemana">
+                                <div class="accordion-body px-0 pt-3">
+                                    <p class="small text-secondary mb-3">Marque em quais turnos você estará presente em cada dia:</p>
+
+                                    <form id="weekForm">
+                                        {% for day in week_days %}
+                                        <div class="day-planner-card" data-date="{{ day.data }}">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="fw-bold">{{ day.dia_nome }} <small class="text-secondary fw-normal">({{ day.data_curta }})</small></span>
+                                                {% if day.is_tomorrow %}
+                                                <span class="badge bg-danger bg-opacity-25 text-danger">Amanhã</span>
+                                                {% endif %}
+                                            </div>
+
+                                            <div class="d-flex gap-2">
+                                                <div class="flex-fill">
+                                                    <input type="checkbox" class="btn-check shift-checkbox week-shift" id="w_{{ day.data }}_m" data-shift="manha" {% if day.manha %}checked{% endif %}>
+                                                    <label class="shift-label w-100 text-center py-1" for="w_{{ day.data }}_m">Manhã</label>
+                                                </div>
+                                                <div class="flex-fill">
+                                                    <input type="checkbox" class="btn-check shift-checkbox week-shift" id="w_{{ day.data }}_t" data-shift="tarde" {% if day.tarde %}checked{% endif %}>
+                                                    <label class="shift-label w-100 text-center py-1" for="w_{{ day.data }}_t">Tarde</label>
+                                                </div>
+                                                <div class="flex-fill">
+                                                    <input type="checkbox" class="btn-check shift-checkbox week-shift" id="w_{{ day.data }}_n" data-shift="noite" {% if day.noite %}checked{% endif %}>
+                                                    <label class="shift-label w-100 text-center py-1" for="w_{{ day.data }}_n">Noite</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+
+                                        <button type="button" class="btn btn-netflix w-100 mt-2" id="btnSaveWeek" onclick="saveWeek()">
+                                            <i class="bi bi-calendar-check me-2"></i> Salvar Semana Completa
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 3: HOUSE GENERAL DASHBOARD ==================== -->
+    {% elif view == 'dashboard' %}
+    <div class="top-navbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-house-door-fill text-danger fs-3"></i>
+                <div>
+                    <h5 class="m-0 fw-bold">Painel Geral da Casa</h5>
+                    <small class="text-secondary">Visão de todas as tarefas de hoje</small>
+                </div>
             </div>
 
+            <div class="d-flex align-items-center gap-2">
+                {% if morador %}
+                <a href="/profile" class="btn btn-netflix-outline btn-sm">
+                    <i class="bi bi-person-fill me-1"></i> Meu Perfil ({{ morador.nome }})
+                </a>
+                {% endif %}
+                <a href="/switch-profile" class="btn btn-netflix-outline btn-sm">
+                    <i class="bi bi-arrow-left-right me-1"></i> Perfis
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Toast / Flashes -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                <div class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% if generated %}
+            <!-- Scores dos moradores hoje -->
             <div class="d-flex flex-wrap gap-3 mb-5 justify-content-center">
                 {% for m_id, data in weights.items() %}
-                <div class="score-card shadow-sm">
-                    <h6 class="text-muted mb-1 fw-bold">{{ data.nome }}</h6>
-                    <div class="score-value">{{ data.score }}</div>
+                <div class="netflix-card px-4 py-3 text-center" style="min-width: 140px;">
+                    <div class="avatar-sm mx-auto mb-2" style="background: {{ data.color }};">
+                        {{ data.initial }}
+                    </div>
+                    <div class="small text-secondary fw-semibold">{{ data.nome }}</div>
+                    <div class="fs-3 fw-bold text-white">{{ data.score }} <small class="fs-6 text-danger">pts</small></div>
                 </div>
                 {% endfor %}
             </div>
 
             <div class="text-center mb-5">
-                <form action="/reset" method="POST" onsubmit="return confirm('Tem certeza? Isso apagará a distribuição de hoje.');">
-                    <button type="submit" class="btn btn-outline-danger rounded-pill fw-bold btn-sm px-3">
-                        <i class="bi bi-arrow-counterclockwise"></i> Refazer Distribuição
+                <form action="/reset" method="POST" onsubmit="return confirm('Tem certeza? Isso apagará a distribuição de hoje e permitirá novo sorteio.');">
+                    <button type="submit" class="btn btn-outline-danger rounded-pill fw-bold btn-sm px-4 py-2">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Refazer Distribuição de Hoje
                     </button>
                 </form>
             </div>
 
+            <!-- Colunas de Tarefas por Turno -->
             <div class="row g-4">
                 {% for period_name, tasks in dashboard.periods.items() %}
                     {% if tasks %}
                         <div class="col-12 col-lg-6">
-                            <div class="glass-card p-4 h-100">
+                            <div class="netflix-card p-4 h-100">
                                 <h4 class="fw-bold mb-4">
                                     {% if period_name == 'Manhã' %} <i class="bi bi-sunrise-fill text-warning me-2"></i>
-                                    {% elif period_name == 'Tarde' %} <i class="bi bi-sun-fill text-primary me-2"></i>
-                                    {% elif period_name == 'Noite' %} <i class="bi bi-moon-stars-fill text-indigo me-2" style="color:#4f46e5;"></i>
+                                    {% elif period_name == 'Tarde' %} <i class="bi bi-sun-fill text-info me-2"></i>
+                                    {% elif period_name == 'Noite' %} <i class="bi bi-moon-stars-fill text-primary me-2"></i>
                                     {% else %} <i class="bi bi-calendar2-check-fill text-success me-2"></i> {% endif %}
                                     {{ period_name }}
                                 </h4>
@@ -138,18 +572,18 @@
                                         <div class="task-item {% if task.concluido %}completed{% endif %}" id="task_card_{{ task.id_tarefa }}">
                                             <div class="d-flex align-items-center gap-3">
                                                 <button type="button"
-                                                        class="btn-check-task shadow-sm {% if task.concluido %}active{% endif %}"
-                                                        onclick="toggleTaskStatus('{{ task.id_tarefa }}', this)">
-                                                    <i class="bi bi-check-lg" style="font-size: 1.2rem;"></i>
+                                                        class="btn-check-task {% if task.concluido %}active{% endif %}"
+                                                        onclick="toggleTaskStatus('{{ task.id_tarefa }}', this, '{{ task.tarefa|replace("'", "\\'") }}')">
+                                                    <i class="bi bi-check-lg" style="font-size: 1.3rem;"></i>
                                                 </button>
 
                                                 <div class="task-text">
-                                                    <span class="fw-bold text-dark">{{ task.morador }}</span>
-                                                    <span class="text-muted mx-1"><i class="bi bi-arrow-right-short"></i></span>
+                                                    <span class="fw-bold text-white">{{ task.morador }}</span>
+                                                    <span class="text-secondary mx-1"><i class="bi bi-arrow-right-short"></i></span>
                                                     <span>{{ task.tarefa }}</span>
                                                 </div>
                                             </div>
-                                            <span class="badge bg-light text-primary border px-2 py-1">Peso {{ task.peso }}</span>
+                                            <span class="badge bg-dark border border-secondary text-secondary px-2 py-1">Peso {{ task.peso }}</span>
                                         </div>
                                     {% endfor %}
                                 </div>
@@ -159,27 +593,130 @@
                 {% endfor %}
             </div>
 
-            <div class="text-center mt-5 mb-3 text-muted"><small><i class="bi bi-heart-fill text-danger"></i> Casa limpa, família feliz.</small></div>
+        {% else %}
+            <!-- Formulário de Distribuição: Pré-preenchido com presenças de hoje -->
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10">
+                    <div class="netflix-card p-4 p-md-5">
+                        <div class="text-center mb-5">
+                            <i class="bi bi-magic text-danger" style="font-size: 3rem;"></i>
+                            <h2 class="fw-bold mt-2">Quem está em casa hoje?</h2>
+                            <p class="text-secondary">Os turnos pré-selecionados vieram das antecipações de presença registradas pelos moradores.</p>
+                        </div>
+
+                        <form action="/generate" method="POST" id="generateForm" onsubmit="return validateForm()">
+                            <div class="row g-4 mb-5">
+                                {% for r in residents %}
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="netflix-card p-3 text-center h-100 bg-dark">
+                                        <div class="avatar-sm mx-auto mb-2" style="background: {{ r.gradient }}; width: 50px; height: 50px;">
+                                            {{ r.initial }}
+                                        </div>
+                                        <h5 class="fw-bold mb-3">{{ r.nome }}</h5>
+
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <div>
+                                                <input type="checkbox" name="manha" value="{{ r.id }}" class="btn-check shift-checkbox" id="m_{{ r.id }}"
+                                                       {% if pre_selected and r.id in pre_selected.manha %}checked{% endif %}>
+                                                <label class="shift-label" for="m_{{ r.id }}">Manhã</label>
+                                            </div>
+                                            <div>
+                                                <input type="checkbox" name="tarde" value="{{ r.id }}" class="btn-check shift-checkbox" id="t_{{ r.id }}"
+                                                       {% if pre_selected and r.id in pre_selected.tarde %}checked{% endif %}>
+                                                <label class="shift-label" for="t_{{ r.id }}">Tarde</label>
+                                            </div>
+                                            <div>
+                                                <input type="checkbox" name="noite" value="{{ r.id }}" class="btn-check shift-checkbox" id="n_{{ r.id }}"
+                                                       {% if pre_selected and r.id in pre_selected.noite %}checked{% endif %}>
+                                                <label class="shift-label" for="n_{{ r.id }}">Noite</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <button type="submit" class="btn btn-netflix w-100 py-3 fs-5" id="btnSubmit">
+                                <i class="bi bi-magic me-2"></i> Distribuir Tarefas Justamente
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         {% endif %}
     </div>
+    {% endif %}
 
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Scripts -->
     <script>
-        function validateForm() {
-            const checks = document.querySelectorAll('.shift-checkbox:checked');
-            if(checks.length === 0) {
-                alert("Por favor, selecione pelo menos um morador em pelo menos um turno.");
-                return false;
-            }
-            document.getElementById('btnSubmit').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Calculando...';
-            document.getElementById('btnSubmit').classList.add('disabled');
-            return true;
+        // ==================== NOTIFICATIONS API ====================
+        function checkNotificationSupport() {
+            return ("Notification" in window);
         }
 
-        async function toggleTaskStatus(taskId, btnElement) {
-            // Loading feedback imediato na UI
+        function updateNotificationBtn() {
+            const btn = document.getElementById('btnNotification');
+            if (!btn || !checkNotificationSupport()) return;
+
+            if (Notification.permission === 'granted') {
+                btn.classList.remove('btn-netflix-outline');
+                btn.classList.add('btn-outline-success');
+                btn.innerHTML = '<i class="bi bi-bell-fill me-1"></i> Notificações Ativas';
+            } else if (Notification.permission === 'denied') {
+                btn.classList.add('disabled');
+                btn.innerHTML = '<i class="bi bi-bell-slash me-1"></i> Bloqueadas';
+            }
+        }
+
+        async function enableNotifications() {
+            if (!checkNotificationSupport()) {
+                alert("Seu navegador não suporta notificações nativas.");
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            updateNotificationBtn();
+
+            if (permission === 'granted') {
+                sendLocalNotification("🏠 Casa Limpa", "Notificações ativadas! Você receberá avisos das suas escalas e lembretes de presença.");
+            }
+        }
+
+        function sendLocalNotification(title, bodyText) {
+            if (checkNotificationSupport() && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, {
+                        body: bodyText,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/619/619153.png'
+                    });
+                } catch(e) {
+                    console.log("Notification error:", e);
+                }
+            }
+        }
+
+        // Trigger welcome notifications on profile load
+        document.addEventListener("DOMContentLoaded", function() {
+            updateNotificationBtn();
+
+            // Check if there are tasks for today and notify user once
+            {% if view == 'profile' and tasks_generated_today and my_tasks %}
+                const todayKey = 'notified_tasks_{{ today_str }}';
+                if (!sessionStorage.getItem(todayKey)) {
+                    sendLocalNotification("🏠 Escala de Hoje", "Você tem {{ my_tasks|length }} tarefa(s) atribuída(s) para hoje! Toque para conferir.");
+                    sessionStorage.setItem(todayKey, 'true');
+                }
+            {% endif %}
+        });
+
+        // ==================== TOGGLE TASK STATUS ====================
+        async function toggleTaskStatus(taskId, btnElement, taskTitle) {
+            btnElement.disabled = true;
             const originalIcon = btnElement.innerHTML;
             btnElement.innerHTML = '<span class="spinner-border spinner-border-sm text-secondary" style="width: 1rem; height: 1rem;"></span>';
-            btnElement.classList.add('disabled');
 
             try {
                 const response = await fetch('/toggle', {
@@ -191,26 +728,143 @@
                 if (response.ok) {
                     const data = await response.json();
                     const card = document.getElementById('task_card_' + taskId);
+                    const counter = document.getElementById('completedCounter');
 
-                    // Update UI baseado na resposta do banco
                     if (data.new_state === 'TRUE') {
                         btnElement.classList.add('active');
-                        card.classList.add('completed');
+                        if (card) card.classList.add('completed');
+                        if (counter) counter.innerText = parseInt(counter.innerText || '0') + 1;
+
+                        sendLocalNotification("🎉 Tarefa Concluída!", "Excelente trabalho ao concluir: " + taskTitle);
                     } else {
                         btnElement.classList.remove('active');
-                        card.classList.remove('completed');
+                        if (card) card.classList.remove('completed');
+                        if (counter) counter.innerText = Math.max(0, parseInt(counter.innerText || '1') - 1);
                     }
                 } else {
-                    alert("Erro ao atualizar o banco de dados.");
+                    alert("Erro ao atualizar o status na planilha.");
                 }
             } catch (error) {
                 console.error("Erro na requisição:", error);
                 alert("Falha de conexão.");
             } finally {
-                // Restaura botão
-                btnElement.innerHTML = '<i class="bi bi-check-lg" style="font-size: 1.2rem;"></i>';
-                btnElement.classList.remove('disabled');
+                btnElement.innerHTML = '<i class="bi bi-check-lg" style="font-size: 1.3rem;"></i>';
+                btnElement.disabled = false;
             }
+        }
+
+        // ==================== PRESENCE HANDLERS ====================
+        function setTomorrowPresence(willBeHome) {
+            document.getElementById('tm_manha').checked = willBeHome;
+            document.getElementById('tm_tarde').checked = willBeHome;
+            document.getElementById('tm_noite').checked = willBeHome;
+        }
+
+        async function saveTomorrow() {
+            const btn = document.getElementById('btnSaveTomorrow');
+            if (!btn) return;
+            const targetDate = btn.getAttribute('data-date');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Salvando...';
+            btn.disabled = true;
+
+            const payload = {
+                days: [{
+                    data: targetDate,
+                    manha: document.getElementById('tm_manha').checked,
+                    tarde: document.getElementById('tm_tarde').checked,
+                    noite: document.getElementById('tm_noite').checked
+                }]
+            };
+
+            try {
+                const res = await fetch('/api/presence', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i> Confirmado com Sucesso!';
+                    btn.classList.remove('btn-netflix');
+                    btn.classList.add('btn-success');
+                    sendLocalNotification("📅 Presença Salva", "Sua presença para amanhã foi registrada na planilha com sucesso!");
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-netflix');
+                        btn.disabled = false;
+                    }, 2500);
+                } else {
+                    alert("Erro ao salvar presença.");
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch(e) {
+                alert("Erro de conexão ao salvar presença.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function saveWeek() {
+            const btn = document.getElementById('btnSaveWeek');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Salvando semana...';
+            btn.disabled = true;
+
+            const cards = document.querySelectorAll('.day-planner-card');
+            const daysPayload = [];
+
+            cards.forEach(c => {
+                const dateStr = c.getAttribute('data-date');
+                daysPayload.push({
+                    data: dateStr,
+                    manha: c.querySelector('[data-shift="manha"]').checked,
+                    tarde: c.querySelector('[data-shift="tarde"]').checked,
+                    noite: c.querySelector('[data-shift="noite"]').checked
+                });
+            });
+
+            try {
+                const res = await fetch('/api/presence', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ days: daysPayload })
+                });
+
+                if (res.ok) {
+                    btn.innerHTML = '<i class="bi bi-check-all me-2"></i> Semana Salva com Sucesso!';
+                    btn.classList.remove('btn-netflix');
+                    btn.classList.add('btn-success');
+                    sendLocalNotification("📅 Planejamento Concluído", "Sua presença para os próximos 7 dias foi salva!");
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-netflix');
+                        btn.disabled = false;
+                    }, 2500);
+                } else {
+                    alert("Erro ao salvar semana.");
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch(e) {
+                alert("Erro de conexão.");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function validateForm() {
+            const checks = document.querySelectorAll('.shift-checkbox:checked');
+            if (checks.length === 0) {
+                alert("Por favor, selecione pelo menos um morador em pelo menos um turno.");
+                return false;
+            }
+            const btn = document.getElementById('btnSubmit');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Calculando distribuição justa...';
+            btn.classList.add('disabled');
+            return true;
         }
     </script>
 </body>
