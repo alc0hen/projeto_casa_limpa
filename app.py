@@ -54,11 +54,11 @@ INITIAL_TASKS = [
 ]
 
 RESIDENT_PROFILES = {
-    'M01': {'color': '#E50914', 'gradient': 'linear-gradient(135deg, #E50914, #991B1B)', 'icon': 'bi-lightning-charge-fill'},
-    'M02': {'color': '#8B5CF6', 'gradient': 'linear-gradient(135deg, #8B5CF6, #6D28D9)', 'icon': 'bi-star-fill'},
-    'M03': {'color': '#0EA5E9', 'gradient': 'linear-gradient(135deg, #0EA5E9, #0369A1)', 'icon': 'bi-gem'},
-    'M04': {'color': '#10B981', 'gradient': 'linear-gradient(135deg, #10B981, #047857)', 'icon': 'bi-fire'},
-    'M05': {'color': '#F59E0B', 'gradient': 'linear-gradient(135deg, #F59E0B, #B45309)', 'icon': 'bi-shield-fill-check'},
+    'M01': {'color': '#8E4A3C'},  # terracota queimada
+    'M02': {'color': '#6B4E71'},  # ameixa
+    'M03': {'color': '#3D5A80'},  # azul ardosia
+    'M04': {'color': '#4C6B4A'},  # verde musgo
+    'M05': {'color': '#9C7A2E'},  # mostarda
 }
 
 DIAS_SEMANA = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo']
@@ -67,19 +67,13 @@ DIAS_SEMANA_ABREV = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 
 def enrich_resident(m):
     m_id = str(m.get('id', ''))
-    profile = RESIDENT_PROFILES.get(m_id, {
-        'color': '#6366F1',
-        'gradient': 'linear-gradient(135deg, #6366F1, #4338CA)',
-        'icon': 'bi-person-fill'
-    })
+    profile = RESIDENT_PROFILES.get(m_id, {'color': '#5B7065'})
     nome = str(m.get('nome', 'Morador')).strip()
     return {
         'id': m_id,
         'nome': nome,
         'initial': nome[0].upper() if nome else 'M',
-        'color': profile['color'],
-        'gradient': profile['gradient'],
-        'icon': profile['icon']
+        'color': profile['color']
     }
 
 
@@ -263,6 +257,7 @@ def profile():
 
     today = datetime.now().date()
     today_str = today.isoformat()
+    today_display = f"{DIAS_SEMANA[today.weekday()]}, {today.strftime('%d/%m')}"
     tomorrow = today + timedelta(days=1)
     tomorrow_str = tomorrow.isoformat()
 
@@ -334,7 +329,8 @@ def profile():
         my_completed_tasks=my_completed_tasks,
         tasks_generated_today=tasks_generated_today,
         tomorrow_info=tomorrow_info,
-        week_days=week_days
+        week_days=week_days,
+        today_display=today_display
     )
 
 
@@ -353,6 +349,7 @@ def dashboard():
     if today_assignments:
         tarefa_dict = {str(t['id']): t for t in tarefas}
         morador_dict = {str(m['id']): m['nome'] for m in moradores}
+        color_by_id = {m['id']: m['color'] for m in enriched_moradores}
 
         dashboard_data = {
             'weights': {str(m['id']): {'nome': m['nome'], 'score': 0, 'initial': m['initial'], 'color': m['color']} for m in enriched_moradores},
@@ -375,6 +372,7 @@ def dashboard():
                 'tarefa': task_obj['nome_tarefa'],
                 'morador': morador_dict.get(m_id, "Desconhecido"),
                 'morador_id': m_id,
+                'morador_color': color_by_id.get(m_id, '#5B7065'),
                 'peso': task_obj['peso'],
                 'concluido': str(assign.get('concluido', 'FALSE')).upper() == 'TRUE'
             })
