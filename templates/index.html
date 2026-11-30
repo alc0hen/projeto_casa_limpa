@@ -6,408 +6,329 @@
     <title>Casa Limpa | Quadro da Casa</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
         :root {
-            --paper: #EDE7DA;
-            --paper-raised: #FAF6EC;
-            --paper-deep: #E0D8C3;
-            --ink: #2A2319;
-            --ink-soft: #6B6253;
-            --ink-faint: #9A917F;
-            --line: rgba(42, 35, 25, 0.18);
-            --line-soft: rgba(42, 35, 25, 0.1);
-            --today: #A8432B;
-            --today-soft: rgba(168, 67, 43, 0.1);
-            --planning: #2B5F57;
-            --planning-soft: rgba(43, 95, 87, 0.1);
-            --points: #9C7A2E;
-            --points-soft: rgba(156, 122, 46, 0.14);
-            --done: #4C6B4A;
-            --done-soft: rgba(76, 107, 74, 0.1);
+            /* Palette: Warm Editorial / Porcelana & Tintas Naturais */
+            --bg-canvas: #F8F6F1;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1ECE1;
+            --bg-muted: #E8E2D4;
+
+            --ink-primary: #1F1B16;
+            --ink-secondary: #5C5549;
+            --ink-faint: #91887A;
+            --ink-light: #B8B0A2;
+
+            --line-subtle: rgba(44, 38, 30, 0.08);
+            --line-medium: rgba(44, 38, 30, 0.14);
+            --line-strong: rgba(44, 38, 30, 0.28);
+
+            --accent-clay: #C05638;
+            --accent-clay-hover: #A5442A;
+            --accent-clay-soft: rgba(192, 86, 56, 0.1);
+
+            --accent-sage: #386B52;
+            --accent-sage-hover: #2B5741;
+            --accent-sage-soft: rgba(56, 107, 82, 0.1);
+
+            --accent-ochre: #A67C24;
+            --accent-ochre-soft: rgba(166, 124, 36, 0.12);
+
+            --accent-slate: #3D5A80;
+            --accent-slate-soft: rgba(61, 90, 128, 0.1);
+
+            --shadow-subtle: 0 1px 3px rgba(35, 25, 15, 0.03), 0 4px 12px -2px rgba(35, 25, 15, 0.04);
+            --shadow-card: 0 2px 4px rgba(35, 25, 15, 0.03), 0 12px 28px -6px rgba(35, 25, 15, 0.07);
+            --shadow-hover: 0 4px 8px rgba(35, 25, 15, 0.04), 0 20px 36px -8px rgba(35, 25, 15, 0.12);
         }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Work Sans', sans-serif;
-            background-color: var(--paper);
-            color: var(--ink);
+            font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
             min-height: 100vh;
-            padding-bottom: 4rem;
+            padding-bottom: 5rem;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         h1, h2, h3, h4, h5 {
-            font-family: 'Fraunces', serif;
+            font-family: 'Fraunces', Georgia, serif;
             font-weight: 600;
-            color: var(--ink);
-            letter-spacing: -0.01em;
+            color: var(--ink-primary);
+            letter-spacing: -0.015em;
         }
 
         p { line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
 
-        a { color: inherit; }
-
-        .caption { color: var(--ink-soft); font-size: 0.88rem; }
+        .caption {
+            color: var(--ink-secondary);
+            font-size: 0.88rem;
+        }
 
         .icon {
-            width: 1em;
-            height: 1em;
+            width: 1.1em;
+            height: 1.1em;
             display: inline-block;
-            vertical-align: -0.125em;
+            vertical-align: -0.15em;
             flex-shrink: 0;
+            stroke-width: 1.7;
         }
 
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
-        ::-webkit-scrollbar-track { background: var(--paper); }
-        ::-webkit-scrollbar-thumb { background: var(--paper-deep); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
-
-        .btn:focus-visible,
-        a:focus-visible,
-        .shift-checkbox:focus-visible + .shift-label {
-            outline: 2px solid var(--today);
-            outline-offset: 2px;
-        }
-
-        /* ===== Top bar ===== */
+        /* ===== Top Navbar ===== */
         .top-navbar {
             position: sticky;
             top: 0;
             z-index: 1020;
-            background: var(--paper);
-            border-bottom: 2px solid var(--ink);
-            padding: 1rem 0;
-            margin-bottom: 2.5rem;
+            background: rgba(248, 246, 241, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line-medium);
+            padding: 0.85rem 0;
+            margin-bottom: 2.25rem;
+            transition: all 0.2s ease;
         }
 
-        .top-navbar .btn { white-space: nowrap; }
-
         .avatar-sm {
-            width: 40px;
-            height: 40px;
-            border-radius: 6px;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-family: 'Fraunces', serif;
             font-weight: 600;
-            color: var(--paper);
-            font-size: 1.05rem;
+            color: #FFFFFF;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
         }
 
         /* ===== Buttons ===== */
-        .btn { border-radius: 8px; font-weight: 600; }
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            letter-spacing: -0.005em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn:focus-visible,
+        .btn-check-task:focus-visible,
+        .shift-checkbox:focus-visible + .shift-label {
+            outline: 2px solid var(--accent-clay);
+            outline-offset: 2px;
+        }
 
         .btn-outline-ink {
-            background: transparent;
-            border: 1.5px solid var(--ink);
-            color: var(--ink);
-            padding: 0.45rem 1rem;
-            transition: background 0.15s, color 0.15s;
+            background: #FFFFFF;
+            border: 1px solid var(--line-medium);
+            color: var(--ink-primary);
+            padding: 0.5rem 1.05rem;
+            box-shadow: var(--shadow-subtle);
         }
-        .btn-outline-ink:hover { background: var(--ink); color: var(--paper); }
-        .btn-outline-ink.disabled { opacity: 0.5; pointer-events: none; }
+        .btn-outline-ink:hover {
+            background: var(--ink-primary);
+            color: var(--bg-card);
+            border-color: var(--ink-primary);
+            transform: translateY(-1px);
+        }
 
         .btn-ghost {
             background: transparent;
-            border: 1.5px solid var(--line);
-            color: var(--ink-soft);
-            padding: 0.55rem 1.1rem;
-            transition: border-color 0.15s, color 0.15s;
+            border: 1px solid var(--line-medium);
+            color: var(--ink-secondary);
+            padding: 0.5rem 1rem;
         }
-        .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+        .btn-ghost:hover {
+            border-color: var(--ink-primary);
+            color: var(--ink-primary);
+            background: rgba(255, 255, 255, 0.6);
+        }
 
         .btn-today {
-            background: var(--today);
+            background: var(--accent-clay);
             border: none;
-            color: var(--paper);
-            padding: 0.7rem 1.6rem;
-            transition: background 0.15s, transform 0.15s;
+            color: #FFFFFF;
+            padding: 0.75rem 1.5rem;
+            box-shadow: 0 4px 14px -3px rgba(192, 86, 56, 0.4);
         }
-        .btn-today:hover { background: #8a3621; color: var(--paper); transform: translateY(-1px); }
+        .btn-today:hover {
+            background: var(--accent-clay-hover);
+            color: #FFFFFF;
+            transform: translateY(-1.5px);
+            box-shadow: 0 8px 20px -4px rgba(192, 86, 56, 0.45);
+        }
 
         .btn-planning {
-            background: var(--planning);
+            background: var(--accent-sage);
             border: none;
-            color: var(--paper);
-            padding: 0.7rem 1.6rem;
-            transition: background 0.15s, transform 0.15s;
+            color: #FFFFFF;
+            padding: 0.75rem 1.5rem;
+            box-shadow: 0 4px 14px -3px rgba(56, 107, 82, 0.4);
         }
-        .btn-planning:hover { background: #204741; color: var(--paper); transform: translateY(-1px); }
+        .btn-planning:hover {
+            background: var(--accent-sage-hover);
+            color: #FFFFFF;
+            transform: translateY(-1.5px);
+            box-shadow: 0 8px 20px -4px rgba(56, 107, 82, 0.45);
+        }
 
         .btn-confirmed {
-            background: var(--done);
-            border: none;
-            color: var(--paper);
-            padding: 0.7rem 1.6rem;
+            background: var(--accent-sage) !important;
+            border: none !important;
+            color: #FFFFFF !important;
         }
 
         .btn-confirmed-outline {
-            border: 1.5px solid var(--done);
-            color: var(--done);
-            background: var(--done-soft);
-            padding: 0.45rem 1rem;
+            border: 1px solid var(--accent-sage);
+            color: var(--accent-sage);
+            background: var(--accent-sage-soft);
+            padding: 0.5rem 1rem;
         }
 
-        /* ===== Paper surfaces ===== */
-        .paper-card {
-            position: relative;
-            background: var(--paper-raised);
-            border: 1px solid var(--line);
-            border-radius: 3px;
-            box-shadow: 0 14px 26px -20px rgba(42, 35, 25, 0.45);
+        /* ===== Elevated Clean Cards ===== */
+        .card-elevated {
+            background: var(--bg-card);
+            border: 1px solid var(--line-subtle);
+            border-radius: 20px;
+            box-shadow: var(--shadow-card);
+            transition: box-shadow 0.25s ease, transform 0.25s ease;
         }
 
-        .paper-card.fold::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 30px;
-            height: 30px;
-            background: linear-gradient(135deg, transparent 50%, var(--paper-deep) 50%);
-            box-shadow: -2px 2px 4px rgba(42, 35, 25, 0.18);
+        .card-subtle {
+            background: var(--bg-card);
+            border: 1px solid var(--line-subtle);
+            border-radius: 16px;
+            box-shadow: var(--shadow-subtle);
         }
 
-        .tape-card {
-            position: relative;
-            background: var(--paper-raised);
-            border: 1px solid var(--line);
-            border-radius: 3px;
-            box-shadow: 0 14px 26px -20px rgba(42, 35, 25, 0.45);
-        }
-
-        .tape-card::before {
-            content: "";
-            position: absolute;
-            top: -11px;
-            left: 28px;
-            width: 72px;
-            height: 22px;
-            background: repeating-linear-gradient(45deg,
-                rgba(43, 95, 87, 0.25), rgba(43, 95, 87, 0.25) 6px,
-                rgba(43, 95, 87, 0.15) 6px, rgba(43, 95, 87, 0.15) 12px);
-            border: 1px solid rgba(43, 95, 87, 0.3);
-            transform: rotate(-4deg);
-            pointer-events: none;
-        }
-
-        .resident-pick {
-            background: var(--paper);
-            border: 1px solid var(--line);
-            border-radius: 4px;
-            padding: 1.1rem;
+        /* ===== View 1: Profile Selection Screen ===== */
+        .profile-picker-hero {
+            padding: 2.5rem 1rem;
             text-align: center;
-            height: 100%;
         }
 
-        /* ===== Profile picker ===== */
         .display-serif {
-            font-size: clamp(2.1rem, 5vw, 3.2rem);
+            font-size: clamp(2.3rem, 5.5vw, 3.4rem);
             font-style: italic;
             font-weight: 600;
+            color: var(--ink-primary);
+            line-height: 1.2;
         }
 
-        .lede {
-            color: var(--ink-soft);
-            font-size: 1.1rem;
-            max-width: 480px;
-            margin: 0 auto;
+        .lede-text {
+            color: var(--ink-secondary);
+            font-size: 1.12rem;
+            max-width: 520px;
+            margin: 0.85rem auto 0;
+            line-height: 1.6;
         }
 
-        .profile-container {
+        .profile-grid {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 2.25rem 2.75rem;
-            margin-top: 2.5rem;
+            gap: 2rem 2.5rem;
+            margin-top: 3rem;
         }
 
-        .profile-card {
+        .profile-card-link {
             display: flex;
             flex-direction: column;
             align-items: center;
             text-decoration: none;
-            color: var(--ink-soft);
+            color: var(--ink-secondary);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
         }
 
-        .profile-card:nth-child(odd) .profile-avatar { transform: rotate(-2.5deg); }
-        .profile-card:nth-child(even) .profile-avatar { transform: rotate(2deg); }
-        .profile-card:hover .profile-avatar { transform: rotate(0deg) translateY(-4px); }
+        .profile-card-link:hover {
+            color: var(--ink-primary);
+            transform: translateY(-6px);
+        }
 
-        .profile-avatar {
-            position: relative;
+        .profile-avatar-box {
             width: 112px;
             height: 112px;
-            border-radius: 6px;
+            border-radius: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Fraunces', serif;
-            font-size: 2.6rem;
+            font-size: 2.8rem;
             font-weight: 600;
-            color: var(--paper);
-            box-shadow: 0 10px 18px -8px rgba(42, 35, 25, 0.45);
-            transition: transform 0.25s ease;
+            color: #FFFFFF;
+            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.16);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            transition: all 0.25s ease;
+            position: relative;
         }
 
-        .profile-avatar::before {
-            content: "";
-            position: absolute;
-            top: -7px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--paper);
-            border: 2px solid var(--ink);
+        .profile-card-link:hover .profile-avatar-box {
+            box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.25);
+            border-color: #FFFFFF;
+            transform: scale(1.03);
         }
 
-        .profile-name {
+        .profile-card-name {
             margin-top: 1.1rem;
-            font-size: 1.05rem;
+            font-size: 1.15rem;
             font-weight: 600;
-            color: var(--ink);
+            color: var(--ink-primary);
             text-align: center;
         }
 
-        @media (max-width: 576px) {
-            .profile-avatar { width: 86px; height: 86px; font-size: 2rem; }
-            .profile-container { gap: 1.5rem 2rem; }
-            .top-navbar { padding: 0.75rem 0; }
-            .top-navbar .btn { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
-        }
-
-        /* ===== Stamps & tags ===== */
-        .stamp {
-            display: inline-block;
-            font-family: 'Fraunces', serif;
-            font-style: italic;
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: var(--today);
-            border: 1.5px solid var(--today);
-            border-radius: 3px;
-            padding: 0.1rem 0.6rem;
-            transform: rotate(-2deg);
-        }
-
-        .stamp-sm { font-size: 0.72rem; padding: 0.05rem 0.45rem; }
-
-        .points-tag {
-            background: var(--points-soft);
-            border: 1px solid rgba(156, 122, 46, 0.4);
-            color: var(--points);
-            padding: 0.35rem 0.85rem;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.92rem;
-            font-family: 'Fraunces', serif;
-            white-space: nowrap;
-        }
-
-        .points-tag-sm {
-            background: var(--points-soft);
-            color: var(--points);
-            font-family: 'Fraunces', serif;
-            font-weight: 700;
-            font-size: 0.85rem;
-            padding: 0.15rem 0.55rem;
-            border-radius: 999px;
-            border: 1px solid rgba(156, 122, 46, 0.35);
-            white-space: nowrap;
-        }
-
-        .tag-chip {
-            width: 14px;
-            height: 14px;
-            border-radius: 3px;
-            display: inline-block;
-            flex-shrink: 0;
-        }
-
-        /* ===== Shift toggles ===== */
-        .shift-label {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 999px;
+        .profile-card-hint {
             font-size: 0.82rem;
-            padding: 0.42rem 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1.5px solid var(--line);
-            background: var(--paper);
-            color: var(--ink-soft);
-            transition: all 0.15s;
-            user-select: none;
+            color: var(--ink-faint);
+            margin-top: 0.15rem;
         }
 
-        .shift-label:hover { border-color: var(--ink-faint); color: var(--ink); }
-
-        .shift-checkbox:checked + .shift-label {
-            background: var(--ink);
-            border-color: var(--ink);
-            color: var(--paper);
+        /* ===== Task Row Ledger ===== */
+        .task-list-container {
+            border-top: 1px solid var(--line-subtle);
         }
-
-        .tape-card .shift-checkbox:checked + .shift-label {
-            background: var(--planning);
-            border-color: var(--planning);
-            color: var(--paper);
-        }
-
-        /* ===== Task ledger ===== */
-        .task-list { border-top: 1px solid var(--line); }
 
         .task-row {
             display: flex;
             align-items: center;
-            gap: 0.9rem;
-            padding: 0.95rem 0.1rem;
-            border-bottom: 1px dashed var(--line);
-            transition: background 0.15s;
+            gap: 1rem;
+            padding: 1rem 0.5rem;
+            border-bottom: 1px solid var(--line-subtle);
+            border-radius: 12px;
+            transition: background 0.15s ease, opacity 0.2s ease;
         }
 
-        .task-row:hover { background: rgba(42, 35, 25, 0.035); }
+        .task-row:hover {
+            background: rgba(44, 38, 30, 0.025);
+        }
 
-        .task-row.completed { opacity: 0.65; }
+        .task-row.completed {
+            opacity: 0.55;
+        }
 
         .task-row.completed .task-row-title {
             text-decoration: line-through;
             color: var(--ink-faint);
         }
 
-        .task-row-title {
-            font-weight: 600;
-            font-size: 1.02rem;
-        }
-
-        .task-row-meta {
-            font-size: 0.82rem;
-            color: var(--ink-soft);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 0.15rem;
-        }
-
-        .meta-sep {
-            width: 1px;
-            height: 11px;
-            background: var(--line);
-            display: inline-block;
-        }
-
         .btn-check-task {
-            width: 30px;
-            height: 30px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
-            border: 1.75px solid var(--ink-faint);
+            border: 2px solid var(--ink-faint);
             background: transparent;
             color: transparent;
             display: flex;
@@ -416,228 +337,354 @@
             cursor: pointer;
             flex-shrink: 0;
             padding: 0;
-            transition: all 0.15s;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .btn-check-task:hover { border-color: var(--ink); }
+        .btn-check-task:hover {
+            border-color: var(--accent-sage);
+            transform: scale(1.08);
+        }
 
         .btn-check-task.active {
-            background: var(--done);
-            border-color: var(--done);
-            color: var(--paper);
+            background: var(--accent-sage);
+            border-color: var(--accent-sage);
+            color: #FFFFFF;
+            box-shadow: 0 3px 10px -2px rgba(56, 107, 82, 0.4);
         }
 
-        /* ===== Empty states ===== */
-        .empty-state { text-align: center; padding: 3rem 1rem; }
-        .empty-state-icon { width: 2.6rem; height: 2.6rem; color: var(--ink-faint); margin-bottom: 0.5rem; }
-
-        /* ===== Week planner ===== */
-        .day-row {
-            padding: 0.9rem 0.1rem;
-            border-bottom: 1px dashed var(--line);
-        }
-
-        .day-row:first-child { border-top: 1px solid var(--line); }
-
-        .day-row.is-tomorrow .day-row-label { color: var(--today); }
-
-        /* ===== Accordion ===== */
-        .accordion-week .accordion-item { background: transparent; border: 0; color: inherit; }
-        .accordion-week .accordion-body { padding: 0; }
-
-        .accordion-week .accordion-button {
-            all: unset;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            cursor: pointer;
-            font-family: 'Fraunces', serif;
+        .task-row-title {
             font-weight: 600;
-            font-size: 1rem;
-            color: var(--ink);
-            padding: 0.9rem 0;
-            border-top: 1px solid var(--line);
-            width: 100%;
+            font-size: 1.05rem;
+            color: var(--ink-primary);
+            line-height: 1.35;
         }
 
-        .accordion-week .accordion-button:not(.collapsed) {
-            background: transparent;
-            box-shadow: none;
-        }
-
-        .accordion-week .accordion-button::after { display: none; content: none; }
-
-        .accordion-week .accordion-button .chevron {
-            color: var(--planning);
-            transition: transform 0.2s;
-        }
-
-        .accordion-week .accordion-button:not(.collapsed) .chevron { transform: rotate(180deg); }
-
-        /* ===== Flash notes ===== */
-        .note {
-            position: relative;
-            border-left: 3px solid var(--today);
-            background: var(--today-soft);
-            padding: 0.85rem 2.4rem 0.85rem 1.1rem;
-            border-radius: 0 4px 4px 0;
-            font-size: 0.95rem;
-        }
-
-        .note-close {
-            position: absolute;
-            top: 0.6rem;
-            right: 0.7rem;
-            background: none;
-            border: none;
-            color: var(--ink-soft);
-            cursor: pointer;
-            padding: 0;
-        }
-
-        /* ===== Scoreboard ===== */
-        .scoreboard {
-            display: flex;
-            flex-wrap: wrap;
-            border-top: 1px solid var(--ink);
-            border-bottom: 1px solid var(--ink);
-            margin-bottom: 3rem;
-        }
-
-        .scoreboard-item {
+        .task-row-meta {
+            font-size: 0.82rem;
+            color: var(--ink-secondary);
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            padding: 0.9rem 1.4rem;
-            border-right: 1px solid var(--line);
-            flex: 1 1 160px;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
         }
 
-        .scoreboard-item:last-child { border-right: none; }
-        .scoreboard-name { font-weight: 600; flex: 1; }
-        .scoreboard-score { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.3rem; color: var(--points); }
+        .shift-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.15rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--bg-subtle);
+            color: var(--ink-secondary);
+        }
 
-        /* ===== Shift column accents ===== */
-        .period-1 { border-top: 3px solid var(--points); }
-        .period-2 { border-top: 3px solid var(--today); }
-        .period-3 { border-top: 3px solid var(--planning); }
-        .period-4 { border-top: 3px solid var(--done); }
+        .points-badge {
+            background: var(--accent-ochre-soft);
+            color: var(--accent-ochre);
+            border: 1px solid rgba(166, 124, 36, 0.3);
+            border-radius: 999px;
+            padding: 0.3rem 0.85rem;
+            font-weight: 700;
+            font-family: 'Fraunces', serif;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
 
-        /* ===== Notification pulse ===== */
-        .pulse-notification { animation: pulse-glow 2s infinite; }
+        .points-badge-sm {
+            background: var(--accent-ochre-soft);
+            color: var(--accent-ochre);
+            border: 1px solid rgba(166, 124, 36, 0.25);
+            border-radius: 999px;
+            padding: 0.15rem 0.6rem;
+            font-weight: 700;
+            font-size: 0.82rem;
+            font-family: 'Fraunces', serif;
+            white-space: nowrap;
+        }
+
+        /* ===== Presence Controls & Shifts ===== */
+        .shift-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            padding: 0.55rem 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1.5px solid var(--line-medium);
+            background: var(--bg-card);
+            color: var(--ink-secondary);
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            width: 100%;
+            text-align: center;
+        }
+
+        .shift-label:hover {
+            border-color: var(--ink-primary);
+            color: var(--ink-primary);
+            background: #FFFFFF;
+        }
+
+        .shift-checkbox:checked + .shift-label {
+            background: var(--ink-primary);
+            border-color: var(--ink-primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-planning .shift-checkbox:checked + .shift-label {
+            background: var(--accent-sage);
+            border-color: var(--accent-sage);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px -2px rgba(56, 107, 82, 0.3);
+        }
+
+        /* Segmented Button for Presence */
+        .presence-toggle-group {
+            display: flex;
+            background: var(--bg-subtle);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        .presence-toggle-btn {
+            flex: 1;
+            padding: 0.55rem 0.85rem;
+            border-radius: 9px;
+            border: none;
+            background: transparent;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .presence-toggle-btn.active {
+            background: #FFFFFF;
+            color: var(--ink-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ===== Progress Bar ===== */
+        .progress-bar-custom {
+            height: 6px;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            overflow: hidden;
+            margin: 0.85rem 0 1.25rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent-sage);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* ===== Week Day Rows ===== */
+        .day-row-card {
+            padding: 0.95rem 0.5rem;
+            border-bottom: 1px dashed var(--line-medium);
+        }
+
+        .day-row-card:first-child {
+            border-top: 1px solid var(--line-medium);
+        }
+
+        .badge-pill-soft {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background: var(--accent-clay-soft);
+            color: var(--accent-clay);
+        }
+
+        /* ===== Dashboard Scoreboard ===== */
+        .scoreboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.75rem;
+        }
+
+        .scoreboard-card {
+            background: var(--bg-card);
+            border: 1px solid var(--line-subtle);
+            border-radius: 16px;
+            padding: 1.1rem 1.25rem;
+            box-shadow: var(--shadow-subtle);
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            transition: transform 0.2s ease;
+        }
+
+        .scoreboard-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .scoreboard-score-value {
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: 1.55rem;
+            color: var(--accent-ochre);
+            line-height: 1;
+        }
+
+        /* ===== Period Cards ===== */
+        .period-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--line-medium);
+        }
+
+        .period-tag-accent-1 { border-color: var(--accent-ochre); }
+        .period-tag-accent-2 { border-color: var(--accent-clay); }
+        .period-tag-accent-3 { border-color: var(--accent-slate); }
+        .period-tag-accent-4 { border-color: var(--accent-sage); }
+
+        /* ===== Empty States ===== */
+        .empty-illustration {
+            text-align: center;
+            padding: 3.5rem 1.5rem;
+        }
+
+        .empty-icon-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--bg-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* ===== Notification Pulse ===== */
+        .pulse-notification {
+            animation: pulse-glow 2s infinite;
+        }
 
         @keyframes pulse-glow {
-            0% { box-shadow: 0 0 0 0 rgba(168, 67, 43, 0.45); }
-            70% { box-shadow: 0 0 0 10px rgba(168, 67, 43, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(168, 67, 43, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(192, 86, 56, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(192, 86, 56, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(192, 86, 56, 0); }
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                animation-duration: 0.001ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.001ms !important;
-            }
+        /* ===== Mobile Adjustments ===== */
+        @media (max-width: 576px) {
+            .display-serif { font-size: 2.1rem; }
+            .profile-avatar-box { width: 90px; height: 90px; font-size: 2.2rem; border-radius: 20px; }
+            .profile-grid { gap: 1.5rem 1.75rem; margin-top: 2rem; }
+            .top-navbar .btn { padding: 0.4rem 0.7rem; font-size: 0.82rem; }
+            .card-elevated { border-radius: 16px; padding: 1.25rem !important; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Hand-drawn line icon set, reused everywhere via <use> -->
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Unified Hand-crafted SVG Icons Set -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <symbol id="icon-house" viewBox="0 0 24 24">
-            <path d="M4 11 12 4l8 7"/>
-            <path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/>
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/>
         </symbol>
         <symbol id="icon-swap" viewBox="0 0 24 24">
-            <path d="M7 7h12"/><path d="M19 7l-3.5-3.5"/><path d="M19 7l-3.5 3.5"/>
-            <path d="M17 17H5"/><path d="M5 17l3.5-3.5"/><path d="M5 17l3.5 3.5"/>
+            <path d="M7 8h13M20 8l-4-4M20 8l-4 4"/>
+            <path d="M17 16H4M4 16l4-4M4 16l4 4"/>
         </symbol>
         <symbol id="icon-bell" viewBox="0 0 24 24">
-            <path d="M12 4.2c-2.1 0-3.8 1.7-3.8 3.8v2.8c0 .9-.4 1.8-1 2.5l-.7.8h11l-.7-.8a3.6 3.6 0 0 1-1-2.5V8c0-2.1-1.7-3.8-3.8-3.8z"/>
-            <path d="M10.2 17a1.8 1.8 0 0 0 3.6 0"/>
+            <path d="M12 3a4 4 0 0 0-4 4v3c0 1-.4 2-1 2.8L6 14h12l-1-1.2c-.6-.8-1-1.8-1-2.8V7a4 4 0 0 0-4-4z"/>
+            <path d="M10 18a2 2 0 0 0 4 0"/>
         </symbol>
         <symbol id="icon-bell-off" viewBox="0 0 24 24">
-            <path d="M12 4.2c-2.1 0-3.8 1.7-3.8 3.8v2.8c0 .9-.4 1.8-1 2.5l-.7.8h11l-.7-.8a3.6 3.6 0 0 1-1-2.5V8c0-2.1-1.7-3.8-3.8-3.8z"/>
-            <path d="M10.2 17a1.8 1.8 0 0 0 3.6 0"/>
-            <path d="M4 4l16 16"/>
-        </symbol>
-        <symbol id="icon-hourglass" viewBox="0 0 24 24">
-            <path d="M6.5 3h11M6.5 21h11"/>
-            <path d="M7.5 3c0 3.6 2.3 5.5 4.5 6.6-2.2 1.1-4.5 3-4.5 6.6M16.5 3c0 3.6-2.3 5.5-4.5 6.6 2.2 1.1 4.5 3 4.5 6.6"/>
-        </symbol>
-        <symbol id="icon-mug" viewBox="0 0 24 24">
-            <path d="M5 8h10v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/>
-            <path d="M15 9.5h1.5a2.5 2.5 0 0 1 0 5H15"/>
-            <path d="M8 3.5c-.6.9-.6 1.3 0 2.2M11.8 3.5c-.6.9-.6 1.3 0 2.2"/>
-        </symbol>
-        <symbol id="icon-dice" viewBox="0 0 24 24">
-            <rect x="4" y="4" width="16" height="16" rx="3.5"/>
-            <circle cx="8.3" cy="8.3" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="15.7" cy="8.3" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="8.3" cy="15.7" r="1.1" fill="currentColor" stroke="none"/>
-            <circle cx="15.7" cy="15.7" r="1.1" fill="currentColor" stroke="none"/>
-        </symbol>
-        <symbol id="icon-calendar" viewBox="0 0 24 24">
-            <rect x="4" y="5" width="16" height="15" rx="2"/>
-            <path d="M4 9.5h16"/>
-            <path d="M8 3.5v4M16 3.5v4"/>
-        </symbol>
-        <symbol id="icon-pin" viewBox="0 0 24 24">
-            <circle cx="12" cy="8" r="4.2"/>
-            <path d="M12 12.2V21"/>
+            <path d="M12 3a4 4 0 0 0-4 4v3c0 1-.4 2-1 2.8L6 14h12l-1-1.2c-.6-.8-1-1.8-1-2.8V7a4 4 0 0 0-4-4z"/>
+            <path d="M10 18a2 2 0 0 0 4 0"/>
+            <path d="M3 3l18 18"/>
         </symbol>
         <symbol id="icon-check" viewBox="0 0 24 24">
-            <path d="M5 12.5l4.5 4.5L19 7.5"/>
-        </symbol>
-        <symbol id="icon-x" viewBox="0 0 24 24">
-            <path d="M6 6l12 12M18 6L6 18"/>
+            <path d="M5 13l4.5 4.5L19 7"/>
         </symbol>
         <symbol id="icon-sun" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"/>
-            <path d="M12 3v2.2M12 18.8V21M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M3 12h2.2M18.8 12H21M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
         </symbol>
         <symbol id="icon-cloud-sun" viewBox="0 0 24 24">
-            <path d="M9.5 3v1.8M4.9 5.4l1.3 1.3M14.1 5.4l-1.3 1.3M3 10h1.8"/>
-            <circle cx="9.5" cy="10" r="3"/>
-            <path d="M7.5 17h9.2a3.3 3.3 0 0 0 .5-6.6 5.4 5.4 0 0 0-10.2 1.3A3.4 3.4 0 0 0 7.5 17z"/>
+            <path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2"/>
+            <circle cx="12" cy="11" r="3"/>
+            <path d="M8 18h8a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.5 1.5A3.5 3.5 0 0 0 8 18z"/>
         </symbol>
         <symbol id="icon-moon" viewBox="0 0 24 24">
-            <path d="M19.5 14.8A8.2 8.2 0 1 1 9.2 4.5a6.6 6.6 0 0 0 10.3 10.3z"/>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+        </symbol>
+        <symbol id="icon-dice" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <circle cx="8" cy="8" r="1.2" fill="currentColor"/>
+            <circle cx="16" cy="8" r="1.2" fill="currentColor"/>
+            <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+            <circle cx="8" cy="16" r="1.2" fill="currentColor"/>
+            <circle cx="16" cy="16" r="1.2" fill="currentColor"/>
+        </symbol>
+        <symbol id="icon-mug" viewBox="0 0 24 24">
+            <path d="M17 8h1a4 4 0 0 1 0 8h-1"/>
+            <path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/>
+            <path d="M8 3v2M12 3v2M16 3v2"/>
         </symbol>
         <symbol id="icon-undo" viewBox="0 0 24 24">
-            <path d="M3 5v5h5"/>
-            <path d="M3.5 10A8.5 8.5 0 1 1 5 16.5"/>
+            <path d="M3 7v6h6"/>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
         </symbol>
-        <symbol id="icon-chevron" viewBox="0 0 24 24">
-            <path d="M6 9.5l6 6 6-6"/>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+            <path d="M6 9l6 6 6-6"/>
+        </symbol>
+        <symbol id="icon-sparkles" viewBox="0 0 24 24">
+            <path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4z"/>
         </symbol>
     </svg>
 
     <!-- ==================== VIEW 1: PROFILE PICKER ==================== -->
     {% if view == 'profiles' %}
-    <div class="container py-5 text-center">
-        <div class="my-4">
-            <h1 class="display-serif mb-2">Quem mora aqui?</h1>
-            <p class="lede">Escolha seu nome para ver sua escala e avisar quando você estiver em casa.</p>
-        </div>
+    <div class="container py-5">
+        <div class="profile-picker-hero">
+            <h1 class="display-serif">Quem mora aqui?</h1>
+            <p class="lede-text">Selecione seu perfil para conferir suas tarefas escaladas e antecipar sua presença na casa.</p>
 
-        <div class="profile-container my-5">
-            {% for r in residents %}
-            <a href="/select-profile/{{ r.id }}" class="profile-card">
-                <div class="profile-avatar" style="background: {{ r.color }};">
-                    {{ r.initial }}
-                </div>
-                <div class="profile-name">{{ r.nome }}</div>
-            </a>
-            {% endfor %}
-        </div>
+            <div class="profile-grid">
+                {% for r in residents %}
+                <a href="/select-profile/{{ r.id }}" class="profile-card-link">
+                    <div class="profile-avatar-box" style="background-color: {{ r.color }};">
+                        {{ r.initial }}
+                    </div>
+                    <div class="profile-card-name">{{ r.nome }}</div>
+                    <div class="profile-card-hint">Entrar no perfil</div>
+                </a>
+                {% endfor %}
+            </div>
 
-        <div class="mt-5 pt-4">
-            <a href="/dashboard" class="btn btn-ghost px-4 py-2">
-                <svg class="icon me-2"><use href="#icon-house"></use></svg> Ver o quadro geral da casa
-            </a>
+            <div class="mt-5 pt-3">
+                <a href="/dashboard" class="btn btn-outline-ink px-4 py-2">
+                    <svg class="icon"><use href="#icon-house"></use></svg> Ver o quadro geral da casa
+                </a>
+            </div>
         </div>
     </div>
 
@@ -646,12 +693,14 @@
     <div class="top-navbar">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-3">
-                <div class="avatar-sm" style="background: {{ morador.color }};">
+                <div class="avatar-sm" style="background-color: {{ morador.color }};">
                     {{ morador.initial }}
                 </div>
                 <div>
-                    <h5 class="m-0">{{ morador.nome }}</h5>
-                    <small class="caption">Perfil ativo</small>
+                    <h5 class="m-0 fw-bold">{{ morador.nome }}</h5>
+                    <small class="caption d-flex align-items-center gap-1">
+                        <span class="badge-pill-soft" style="background: rgba(56, 107, 82, 0.12); color: var(--accent-sage);">Perfil ativo</span>
+                    </small>
                 </div>
             </div>
 
@@ -660,7 +709,7 @@
                     <svg class="icon"><use href="#icon-bell"></use></svg> <span class="d-none d-sm-inline">Avisos</span>
                 </button>
                 <a href="/dashboard" class="btn btn-outline-ink btn-sm">
-                    <svg class="icon"><use href="#icon-house"></use></svg> <span class="d-none d-sm-inline">Quadro da casa</span>
+                    <svg class="icon"><use href="#icon-house"></use></svg> <span class="d-none d-sm-inline">Quadro geral</span>
                 </a>
                 <a href="/switch-profile" class="btn btn-outline-ink btn-sm">
                     <svg class="icon"><use href="#icon-swap"></use></svg> <span class="d-none d-sm-inline">Trocar perfil</span>
@@ -674,11 +723,9 @@
           {% if messages %}
             <div class="mb-4">
                 {% for message in messages %}
-                <div class="note">
-                    {{ message }}
-                    <button type="button" class="note-close" onclick="this.closest('.note').remove()" aria-label="Fechar aviso">
-                        <svg class="icon"><use href="#icon-x"></use></svg>
-                    </button>
+                <div class="alert alert-warning alert-dismissible fade show card-subtle border-0" role="alert">
+                    <svg class="icon me-2 text-warning"><use href="#icon-sparkles"></use></svg> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
                 </div>
                 {% endfor %}
             </div>
@@ -686,22 +733,37 @@
         {% endwith %}
 
         <div class="row g-4 mb-5">
+            <!-- Left Column: "Hoje você foi escalado para:" -->
             <div class="col-12 col-lg-7">
-                <div class="paper-card fold p-4 p-md-5 h-100">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                <div class="card-elevated p-4 p-md-5 h-100">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
                         <div>
-                            <h3 class="m-0">Hoje você foi escalado para:</h3>
-                            <p class="caption mt-1 mb-0">{{ today_display }}</p>
+                            <span class="badge-pill-soft mb-2 d-inline-block">Sua escala de hoje</span>
+                            <h3 class="m-0 fw-bold">Hoje você foi escalado para:</h3>
+                            <p class="caption mt-1 mb-0 d-flex align-items-center gap-1">
+                                <svg class="icon" style="width: 0.9em; height: 0.9em;"><use href="#icon-calendar"></use></svg>
+                                {{ today_display }}
+                            </p>
                         </div>
                         {% if tasks_generated_today and my_tasks %}
-                        <div class="points-tag">{{ my_score_today }} pontos</div>
+                        <div class="points-badge">+{{ my_score_today }} pontos</div>
                         {% endif %}
                     </div>
 
                     {% if tasks_generated_today %}
                         {% if my_tasks %}
-                            <p class="caption mb-2"><span id="completedCounter">{{ my_completed_tasks }}</span> de {{ my_tasks|length }} tarefas concluídas</p>
-                            <div class="task-list">
+                            <!-- Progress Bar -->
+                            {% set pct = ((my_completed_tasks / my_tasks|length) * 100)|round|int %}
+                            <div class="d-flex justify-content-between align-items-center caption mt-3">
+                                <span><strong id="completedCounter">{{ my_completed_tasks }}</strong> de {{ my_tasks|length }} concluídas</span>
+                                <span>{{ pct }}%</span>
+                            </div>
+                            <div class="progress-bar-custom">
+                                <div class="progress-bar-fill" id="progressBarFill" style="width: {{ pct }}%;"></div>
+                            </div>
+
+                            <!-- Tasks List -->
+                            <div class="task-list-container">
                                 {% for task in my_tasks %}
                                 <div class="task-row {% if task.concluido %}completed{% endif %}" id="task_card_{{ task.id_tarefa }}">
                                     <button type="button"
@@ -712,119 +774,140 @@
                                     <div class="flex-grow-1">
                                         <div class="task-row-title">{{ task.tarefa }}</div>
                                         <div class="task-row-meta">
-                                            <span>
-                                                {% if task.turno == 'manha' %}Manhã
-                                                {% elif task.turno == 'tarde' %}Tarde
-                                                {% elif task.turno == 'noite' %}Noite
-                                                {% else %}Horário livre{% endif %}
+                                            <span class="shift-chip">
+                                                {% if task.turno == 'manha' %}
+                                                    <svg class="icon text-warning"><use href="#icon-sun"></use></svg> Manhã
+                                                {% elif task.turno == 'tarde' %}
+                                                    <svg class="icon text-info"><use href="#icon-cloud-sun"></use></svg> Tarde
+                                                {% elif task.turno == 'noite' %}
+                                                    <svg class="icon text-primary"><use href="#icon-moon"></use></svg> Noite
+                                                {% else %}
+                                                    <svg class="icon text-success"><use href="#icon-calendar"></use></svg> Horário livre
+                                                {% endif %}
                                             </span>
-                                            <span class="meta-sep"></span>
-                                            <span>peso {{ task.peso }}</span>
+                                            <span class="caption">• Peso {{ task.peso }}</span>
                                         </div>
                                     </div>
                                 </div>
                                 {% endfor %}
                             </div>
                         {% else %}
-                            <div class="empty-state">
-                                <svg class="icon empty-state-icon"><use href="#icon-mug"></use></svg>
-                                <h5 class="mt-1">Você está livre hoje</h5>
-                                <p class="caption">Nenhuma tarefa caiu pra você no sorteio de hoje. Aproveite.</p>
+                            <div class="empty-illustration">
+                                <div class="empty-icon-circle">
+                                    <svg class="icon" style="width: 2rem; height: 2rem;"><use href="#icon-mug"></use></svg>
+                                </div>
+                                <h4 class="fw-bold mb-1">Você está livre hoje!</h4>
+                                <p class="caption mb-0">Nenhuma tarefa caiu para você no sorteio de hoje. Aproveite o descanso!</p>
                             </div>
                         {% endif %}
                     {% else %}
-                        <div class="empty-state">
-                            <svg class="icon empty-state-icon"><use href="#icon-hourglass"></use></svg>
-                            <h5 class="mt-1">A escala de hoje ainda não saiu</h5>
-                            <p class="caption">Você pode avisar sua presença ao lado antes do próximo sorteio.</p>
-                            <a href="/dashboard" class="btn btn-ghost mt-2">
-                                <svg class="icon me-2"><use href="#icon-dice"></use></svg> Abrir o sorteio
+                        <div class="empty-illustration">
+                            <div class="empty-icon-circle">
+                                <svg class="icon text-warning" style="width: 2rem; height: 2rem;"><use href="#icon-dice"></use></svg>
+                            </div>
+                            <h4 class="fw-bold mb-1">A escala de hoje ainda não saiu</h4>
+                            <p class="caption mb-3">Você pode antecipar sua presença ao lado antes que o sorteio seja realizado.</p>
+                            <a href="/dashboard" class="btn btn-outline-ink">
+                                <svg class="icon"><use href="#icon-dice"></use></svg> Abrir o sorteio agora
                             </a>
                         </div>
                     {% endif %}
                 </div>
             </div>
 
+            <!-- Right Column: Presence Anticipation -->
             <div class="col-12 col-lg-5">
-                <div class="tape-card p-4 mb-4">
-                    <h4 class="mb-3">Avisar presença</h4>
+                <div class="card-elevated p-4 p-md-5 mb-4 card-planning">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div>
+                            <span class="badge-pill-soft" style="background: var(--accent-sage-soft); color: var(--accent-sage);">Planejamento</span>
+                            <h4 class="m-0 fw-bold mt-1">Avisar presença</h4>
+                        </div>
+                        <svg class="icon text-secondary" style="width: 1.5rem; height: 1.5rem;"><use href="#icon-calendar"></use></svg>
+                    </div>
 
-                    <div class="mb-4">
-                        <div class="mb-2">
-                            <span class="stamp mb-1">amanhã</span>
-                            <h5 class="m-0 mt-1">Você estará em casa amanhã?</h5>
+                    <!-- Tomorrow Card -->
+                    <div class="p-3 rounded-4 mb-4" style="background: var(--bg-canvas); border: 1px solid var(--line-subtle);">
+                        <div class="mb-3">
+                            <span class="badge-pill-soft mb-1 d-inline-block">Amanhã</span>
+                            <h5 class="m-0 fw-bold">Você estará em casa amanhã?</h5>
                             <small class="caption">{{ tomorrow_info.dia_nome }}, {{ tomorrow_info.data_curta }}</small>
                         </div>
 
-                        <div class="mt-3">
-                            <div class="d-flex gap-2 mb-3">
-                                <button type="button" class="btn btn-ghost btn-sm flex-fill" onclick="setTomorrowPresence(true)">Sim, estarei</button>
-                                <button type="button" class="btn btn-ghost btn-sm flex-fill" onclick="setTomorrowPresence(false)">Estarei fora</button>
-                            </div>
-
-                            <div id="tomorrowShiftsSection">
-                                <label class="caption mb-2 d-block">Em quais turnos?</label>
-                                <div class="d-flex gap-2">
-                                    <div class="flex-fill">
-                                        <input type="checkbox" class="btn-check shift-checkbox" id="tm_manha" {% if tomorrow_info.manha %}checked{% endif %}>
-                                        <label class="shift-label w-100" for="tm_manha">Manhã</label>
-                                    </div>
-                                    <div class="flex-fill">
-                                        <input type="checkbox" class="btn-check shift-checkbox" id="tm_tarde" {% if tomorrow_info.tarde %}checked{% endif %}>
-                                        <label class="shift-label w-100" for="tm_tarde">Tarde</label>
-                                    </div>
-                                    <div class="flex-fill">
-                                        <input type="checkbox" class="btn-check shift-checkbox" id="tm_noite" {% if tomorrow_info.noite %}checked{% endif %}>
-                                        <label class="shift-label w-100" for="tm_noite">Noite</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button type="button" class="btn btn-today w-100 mt-3" id="btnSaveTomorrow" data-date="{{ tomorrow_info.data }}" onclick="saveTomorrow()">
-                                <svg class="icon me-2"><use href="#icon-pin"></use></svg> Confirmar presença de amanhã
+                        <!-- Segmented choice -->
+                        <div class="presence-toggle-group mb-3">
+                            <button type="button" class="presence-toggle-btn active" id="btnWillBeHome" onclick="setTomorrowPresence(true)">
+                                <svg class="icon text-success me-1"><use href="#icon-check"></use></svg> Sim, estarei
+                            </button>
+                            <button type="button" class="presence-toggle-btn" id="btnWillBeAway" onclick="setTomorrowPresence(false)">
+                                Estarei fora
                             </button>
                         </div>
+
+                        <div id="tomorrowShiftsSection">
+                            <label class="caption fw-semibold mb-2 d-block">Em quais turnos?</label>
+                            <div class="d-flex gap-2">
+                                <div class="flex-fill">
+                                    <input type="checkbox" class="btn-check shift-checkbox" id="tm_manha" {% if tomorrow_info.manha %}checked{% endif %}>
+                                    <label class="shift-label" for="tm_manha">☀️ Manhã</label>
+                                </div>
+                                <div class="flex-fill">
+                                    <input type="checkbox" class="btn-check shift-checkbox" id="tm_tarde" {% if tomorrow_info.tarde %}checked{% endif %}>
+                                    <label class="shift-label" for="tm_tarde">🌤️ Tarde</label>
+                                </div>
+                                <div class="flex-fill">
+                                    <input type="checkbox" class="btn-check shift-checkbox" id="tm_noite" {% if tomorrow_info.noite %}checked{% endif %}>
+                                    <label class="shift-label" for="tm_noite">🌙 Noite</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-today w-100 mt-3" id="btnSaveTomorrow" data-date="{{ tomorrow_info.data }}" onclick="saveTomorrow()">
+                            <svg class="icon"><use href="#icon-check"></use></svg> Confirmar presença de amanhã
+                        </button>
                     </div>
 
-                    <div class="accordion accordion-flush accordion-week" id="accordionSemana">
-                        <div class="accordion-item">
+                    <!-- Accordion: Plan Whole Week -->
+                    <div class="accordion accordion-flush" id="accordionSemana">
+                        <div class="accordion-item bg-transparent border-0">
                             <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSemana">
-                                    <svg class="icon"><use href="#icon-calendar"></use></svg>
-                                    <span class="flex-grow-1 text-start">Planejar a semana toda</span>
-                                    <svg class="icon chevron"><use href="#icon-chevron"></use></svg>
+                                <button class="accordion-button collapsed px-0 bg-transparent text-dark shadow-none fw-bold d-flex gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSemana" style="border-top: 1px solid var(--line-medium);">
+                                    <svg class="icon text-secondary"><use href="#icon-calendar"></use></svg>
+                                    <span class="flex-grow-1">Planejar a semana toda (Próximos 7 dias)</span>
                                 </button>
                             </h2>
                             <div id="collapseSemana" class="accordion-collapse collapse" data-bs-parent="#accordionSemana">
-                                <div class="accordion-body px-0 pt-2">
-                                    <p class="caption mb-2">Marque os turnos em que você estará presente nos próximos 7 dias:</p>
+                                <div class="accordion-body px-0 pt-3">
+                                    <p class="caption mb-3">Marque em quais turnos você estará presente em cada dia:</p>
 
                                     <form id="weekForm">
                                         {% for day in week_days %}
-                                        <div class="day-row {% if day.is_tomorrow %}is-tomorrow{% endif %}" data-date="{{ day.data }}">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <span class="day-row-label fw-semibold">{{ day.dia_nome }} <span class="caption fw-normal">{{ day.data_curta }}</span></span>
-                                                {% if day.is_tomorrow %}<span class="stamp stamp-sm">amanhã</span>{% endif %}
+                                        <div class="day-row-card" data-date="{{ day.data }}">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="fw-bold">{{ day.dia_nome }} <span class="caption fw-normal">({{ day.data_curta }})</span></span>
+                                                {% if day.is_tomorrow %}
+                                                    <span class="badge-pill-soft">Amanhã</span>
+                                                {% endif %}
                                             </div>
-                                            <div class="d-flex gap-2 mt-2">
+                                            <div class="d-flex gap-2">
                                                 <div class="flex-fill">
                                                     <input type="checkbox" class="btn-check shift-checkbox week-shift" id="w_{{ day.data }}_m" data-shift="manha" {% if day.manha %}checked{% endif %}>
-                                                    <label class="shift-label w-100" for="w_{{ day.data }}_m">Manhã</label>
+                                                    <label class="shift-label py-1" for="w_{{ day.data }}_m">Manhã</label>
                                                 </div>
                                                 <div class="flex-fill">
                                                     <input type="checkbox" class="btn-check shift-checkbox week-shift" id="w_{{ day.data }}_t" data-shift="tarde" {% if day.tarde %}checked{% endif %}>
-                                                    <label class="shift-label w-100" for="w_{{ day.data }}_t">Tarde</label>
+                                                    <label class="shift-label py-1" for="w_{{ day.data }}_t">Tarde</label>
                                                 </div>
                                                 <div class="flex-fill">
                                                     <input type="checkbox" class="btn-check shift-checkbox week-shift" id="w_{{ day.data }}_n" data-shift="noite" {% if day.noite %}checked{% endif %}>
-                                                    <label class="shift-label w-100" for="w_{{ day.data }}_n">Noite</label>
+                                                    <label class="shift-label py-1" for="w_{{ day.data }}_n">Noite</label>
                                                 </div>
                                             </div>
                                         </div>
                                         {% endfor %}
 
                                         <button type="button" class="btn btn-planning w-100 mt-3" id="btnSaveWeek" onclick="saveWeek()">
-                                            <svg class="icon me-2"><use href="#icon-pin"></use></svg> Salvar semana completa
+                                            <svg class="icon"><use href="#icon-check"></use></svg> Salvar semana completa
                                         </button>
                                     </form>
                                 </div>
@@ -836,22 +919,25 @@
         </div>
     </div>
 
-    <!-- ==================== VIEW 3: HOUSE BOARD ==================== -->
+    <!-- ==================== VIEW 3: HOUSE DASHBOARD ==================== -->
     {% elif view == 'dashboard' %}
     <div class="top-navbar">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-3">
-                <svg class="icon" style="width:1.6rem;height:1.6rem;color:var(--today);"><use href="#icon-house"></use></svg>
+                <div class="avatar-sm" style="background-color: var(--accent-clay);">
+                    <svg class="icon text-white" style="width: 1.3em; height: 1.3em;"><use href="#icon-house"></use></svg>
+                </div>
                 <div>
-                    <h5 class="m-0">Quadro geral da casa</h5>
-                    <small class="caption d-none d-sm-inline">Tarefas de hoje, por turno</small>
+                    <h5 class="m-0 fw-bold">Quadro Geral da Casa</h5>
+                    <small class="caption">Tarefas de hoje por turno</small>
                 </div>
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 {% if morador %}
                 <a href="/profile" class="btn btn-outline-ink btn-sm">
-                    <span class="d-none d-sm-inline">Meu perfil ({{ morador.nome }})</span><span class="d-inline d-sm-none">Perfil</span>
+                    <span class="d-none d-sm-inline">Meu perfil ({{ morador.nome }})</span>
+                    <span class="d-inline d-sm-none">Perfil</span>
                 </a>
                 {% endif %}
                 <a href="/switch-profile" class="btn btn-outline-ink btn-sm">
@@ -866,11 +952,9 @@
           {% if messages %}
             <div class="mb-4">
                 {% for message in messages %}
-                <div class="note">
-                    {{ message }}
-                    <button type="button" class="note-close" onclick="this.closest('.note').remove()" aria-label="Fechar aviso">
-                        <svg class="icon"><use href="#icon-x"></use></svg>
-                    </button>
+                <div class="alert alert-warning alert-dismissible fade show card-subtle border-0" role="alert">
+                    <svg class="icon me-2 text-warning"><use href="#icon-sparkles"></use></svg> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
                 </div>
                 {% endfor %}
             </div>
@@ -878,12 +962,17 @@
         {% endwith %}
 
         {% if generated %}
-            <div class="scoreboard">
+            <!-- Scoreboard: Cards per resident -->
+            <div class="scoreboard-grid">
                 {% for m_id, data in weights.items() %}
-                <div class="scoreboard-item">
-                    <span class="tag-chip" style="background: {{ data.color }};"></span>
-                    <span class="scoreboard-name">{{ data.nome }}</span>
-                    <span class="scoreboard-score">{{ data.score }}</span>
+                <div class="scoreboard-card">
+                    <div class="avatar-sm" style="background-color: {{ data.color }}; width: 38px; height: 38px; font-size: 1rem;">
+                        {{ data.initial }}
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="caption fw-semibold text-truncate">{{ data.nome }}</div>
+                        <div class="scoreboard-score-value">{{ data.score }} <small class="caption fw-normal" style="font-size: 0.75rem;">pts</small></div>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
@@ -891,25 +980,34 @@
             <div class="text-center mb-5">
                 <form action="/reset" method="POST" onsubmit="return confirm('Tem certeza? Isso apaga a distribuição de hoje para um novo sorteio.');">
                     <button type="submit" class="btn btn-ghost btn-sm">
-                        <svg class="icon me-2"><use href="#icon-undo"></use></svg> Refazer distribuição de hoje
+                        <svg class="icon me-1"><use href="#icon-undo"></use></svg> Refazer distribuição de hoje
                     </button>
                 </form>
             </div>
 
+            <!-- Task Columns by Period -->
             <div class="row g-4">
                 {% for period_name, tasks in dashboard.periods.items() %}
                     {% if tasks %}
                         <div class="col-12 col-lg-6">
-                            <div class="paper-card p-4 h-100 period-{{ loop.index }}">
-                                <h4 class="d-flex align-items-center gap-2 mb-3">
-                                    {% if period_name == 'Manhã' %}<svg class="icon"><use href="#icon-sun"></use></svg>
-                                    {% elif period_name == 'Tarde' %}<svg class="icon"><use href="#icon-cloud-sun"></use></svg>
-                                    {% elif period_name == 'Noite' %}<svg class="icon"><use href="#icon-moon"></use></svg>
-                                    {% else %}<svg class="icon"><use href="#icon-calendar"></use></svg>{% endif %}
-                                    {{ period_name }}
-                                </h4>
+                            <div class="card-elevated p-4 h-100">
+                                <div class="period-card-header period-tag-accent-{{ loop.index }}">
+                                    <h4 class="m-0 fw-bold d-flex align-items-center gap-2">
+                                        {% if period_name == 'Manhã' %}
+                                            <svg class="icon text-warning"><use href="#icon-sun"></use></svg>
+                                        {% elif period_name == 'Tarde' %}
+                                            <svg class="icon text-info"><use href="#icon-cloud-sun"></use></svg>
+                                        {% elif period_name == 'Noite' %}
+                                            <svg class="icon text-primary"><use href="#icon-moon"></use></svg>
+                                        {% else %}
+                                            <svg class="icon text-success"><use href="#icon-calendar"></use></svg>
+                                        {% endif %}
+                                        {{ period_name }}
+                                    </h4>
+                                    <span class="badge-pill-soft">{{ tasks|length }} tarefas</span>
+                                </div>
 
-                                <div class="task-list">
+                                <div class="task-list-container">
                                     {% for task in tasks %}
                                         <div class="task-row {% if task.concluido %}completed{% endif %}" id="task_card_{{ task.id_tarefa }}">
                                             <button type="button"
@@ -917,12 +1015,16 @@
                                                     onclick="toggleTaskStatus('{{ task.id_tarefa }}', this, '{{ task.tarefa|replace("'", "\\'") }}')">
                                                 <svg class="icon"><use href="#icon-check"></use></svg>
                                             </button>
-                                            <span class="tag-chip" style="background: {{ task.morador_color }};"></span>
                                             <div class="flex-grow-1">
                                                 <div class="task-row-title">{{ task.tarefa }}</div>
-                                                <div class="task-row-meta">{{ task.morador }}</div>
+                                                <div class="task-row-meta">
+                                                    <span class="d-inline-flex align-items-center gap-1 fw-semibold" style="color: {{ task.morador_color }};">
+                                                        <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ task.morador_color }}; display: inline-block;"></span>
+                                                        {{ task.morador }}
+                                                    </span>
+                                                </div>
                                             </div>
-                                            <span class="points-tag-sm">{{ task.peso }}</span>
+                                            <span class="points-badge-sm">Peso {{ task.peso }}</span>
                                         </div>
                                     {% endfor %}
                                 </div>
@@ -933,24 +1035,27 @@
             </div>
 
         {% else %}
+            <!-- Distribution Form (Pre-filled from tab_presencas) -->
             <div class="row justify-content-center">
                 <div class="col-12 col-lg-10">
-                    <div class="paper-card fold p-4 p-md-5">
+                    <div class="card-elevated p-4 p-md-5">
                         <div class="text-center mb-5">
-                            <svg class="icon empty-state-icon"><use href="#icon-dice"></use></svg>
-                            <h2 class="mt-1">Quem está em casa hoje?</h2>
-                            <p class="caption">Os turnos já vêm marcados com o que cada um avisou com antecedência.</p>
+                            <div class="empty-icon-circle mx-auto">
+                                <svg class="icon text-warning" style="width: 2rem; height: 2rem;"><use href="#icon-dice"></use></svg>
+                            </div>
+                            <h2 class="display-serif mt-1">Quem está em casa hoje?</h2>
+                            <p class="caption" style="font-size: 1rem;">Os turnos já vêm pré-selecionados com as antecipações de presença registradas.</p>
                         </div>
 
                         <form action="/generate" method="POST" id="generateForm" onsubmit="return validateForm()">
                             <div class="row g-3 mb-5">
                                 {% for r in residents %}
                                 <div class="col-12 col-md-6 col-lg-4">
-                                    <div class="resident-pick">
-                                        <div class="avatar-sm mx-auto mb-2" style="background: {{ r.color }}; width:48px; height:48px; font-size:1.2rem;">
+                                    <div class="card-subtle p-3 text-center h-100">
+                                        <div class="avatar-sm mx-auto mb-2" style="background-color: {{ r.color }};">
                                             {{ r.initial }}
                                         </div>
-                                        <h5 class="mb-3">{{ r.nome }}</h5>
+                                        <h5 class="fw-bold mb-3">{{ r.nome }}</h5>
 
                                         <div class="d-flex justify-content-center gap-2">
                                             <div>
@@ -975,7 +1080,7 @@
                             </div>
 
                             <button type="submit" class="btn btn-today w-100 py-3 fs-5" id="btnSubmit">
-                                <svg class="icon me-2"><use href="#icon-dice"></use></svg> Distribuir tarefas justamente
+                                <svg class="icon me-2"><use href="#icon-sparkles"></use></svg> Distribuir tarefas justamente
                             </button>
                         </form>
                     </div>
@@ -985,7 +1090,7 @@
     </div>
     {% endif %}
 
-    <!-- Bootstrap Bundle JS (grid + accordion behavior only; all visual styling above is bespoke) -->
+    <!-- Bootstrap Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -1063,17 +1168,29 @@
                     const data = await response.json();
                     const card = document.getElementById('task_card_' + taskId);
                     const counter = document.getElementById('completedCounter');
+                    const fill = document.getElementById('progressBarFill');
 
                     if (data.new_state === 'TRUE') {
                         btnElement.classList.add('active');
                         if (card) card.classList.add('completed');
-                        if (counter) counter.innerText = parseInt(counter.innerText || '0') + 1;
-
+                        if (counter) {
+                            const newCount = parseInt(counter.innerText || '0') + 1;
+                            counter.innerText = newCount;
+                            {% if my_tasks %}
+                                if (fill) fill.style.width = Math.round((newCount / {{ my_tasks|length }}) * 100) + '%';
+                            {% endif %}
+                        }
                         sendLocalNotification("Tarefa concluída", taskTitle);
                     } else {
                         btnElement.classList.remove('active');
                         if (card) card.classList.remove('completed');
-                        if (counter) counter.innerText = Math.max(0, parseInt(counter.innerText || '1') - 1);
+                        if (counter) {
+                            const newCount = Math.max(0, parseInt(counter.innerText || '1') - 1);
+                            counter.innerText = newCount;
+                            {% if my_tasks %}
+                                if (fill) fill.style.width = Math.round((newCount / {{ my_tasks|length }}) * 100) + '%';
+                            {% endif %}
+                        }
                     }
                 } else {
                     alert("Erro ao atualizar o status na planilha.");
@@ -1089,9 +1206,27 @@
 
         // ==================== PRESENCE HANDLERS ====================
         function setTomorrowPresence(willBeHome) {
-            document.getElementById('tm_manha').checked = willBeHome;
-            document.getElementById('tm_tarde').checked = willBeHome;
-            document.getElementById('tm_noite').checked = willBeHome;
+            const btnHome = document.getElementById('btnWillBeHome');
+            const btnAway = document.getElementById('btnWillBeAway');
+            const shiftsSec = document.getElementById('tomorrowShiftsSection');
+
+            if (willBeHome) {
+                btnHome.classList.add('active');
+                btnAway.classList.remove('active');
+                shiftsSec.style.opacity = '1';
+                shiftsSec.style.pointerEvents = 'auto';
+                document.getElementById('tm_manha').checked = true;
+                document.getElementById('tm_tarde').checked = true;
+                document.getElementById('tm_noite').checked = true;
+            } else {
+                btnAway.classList.add('active');
+                btnHome.classList.remove('active');
+                shiftsSec.style.opacity = '0.4';
+                shiftsSec.style.pointerEvents = 'none';
+                document.getElementById('tm_manha').checked = false;
+                document.getElementById('tm_tarde').checked = false;
+                document.getElementById('tm_noite').checked = false;
+            }
         }
 
         async function saveTomorrow() {
@@ -1118,7 +1253,7 @@
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
-                    btn.innerHTML = '<svg class="icon me-2"><use href="#icon-check"></use></svg> Presença confirmada';
+                    btn.innerHTML = '<svg class="icon me-2"><use href="#icon-check"></use></svg> Presença confirmada!';
                     btn.classList.remove('btn-today');
                     btn.classList.add('btn-confirmed');
                     sendLocalNotification("Presença salva", "Sua presença de amanhã foi registrada.");
@@ -1146,7 +1281,7 @@
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Salvando semana...';
             btn.disabled = true;
 
-            const cards = document.querySelectorAll('.day-row');
+            const cards = document.querySelectorAll('.day-row-card');
             const daysPayload = [];
 
             cards.forEach(c => {
@@ -1167,7 +1302,7 @@
                 });
 
                 if (res.ok) {
-                    btn.innerHTML = '<svg class="icon me-2"><use href="#icon-check"></use></svg> Semana salva';
+                    btn.innerHTML = '<svg class="icon me-2"><use href="#icon-check"></use></svg> Semana salva!';
                     btn.classList.remove('btn-planning');
                     btn.classList.add('btn-confirmed');
                     sendLocalNotification("Planejamento salvo", "Sua presença dos próximos 7 dias foi salva.");
