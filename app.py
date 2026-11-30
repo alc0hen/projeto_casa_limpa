@@ -54,11 +54,11 @@ INITIAL_TASKS = [
 ]
 
 RESIDENT_PROFILES = {
-    'M01': {'color': '#8E4A3C'},  # terracota queimada
-    'M02': {'color': '#6B4E71'},  # ameixa
-    'M03': {'color': '#3D5A80'},  # azul ardosia
-    'M04': {'color': '#4C6B4A'},  # verde musgo
-    'M05': {'color': '#9C7A2E'},  # mostarda
+    'M01': {'color': '#E63946', 'color_soft': 'rgba(230, 57, 70, 0.12)'},  # Alex - Crimson
+    'M02': {'color': '#8338EC', 'color_soft': 'rgba(131, 56, 236, 0.12)'}, # Thassy - Violet
+    'M03': {'color': '#3A86FF', 'color_soft': 'rgba(58, 134, 255, 0.12)'}, # Jean - Electric Blue
+    'M04': {'color': '#10B981', 'color_soft': 'rgba(16, 185, 129, 0.12)'}, # Isaias - Emerald
+    'M05': {'color': '#F59E0B', 'color_soft': 'rgba(245, 158, 11, 0.12)'}, # Igor - Amber
 }
 
 DIAS_SEMANA = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo']
@@ -67,13 +67,14 @@ DIAS_SEMANA_ABREV = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
 
 def enrich_resident(m):
     m_id = str(m.get('id', ''))
-    profile = RESIDENT_PROFILES.get(m_id, {'color': '#5B7065'})
+    profile = RESIDENT_PROFILES.get(m_id, {'color': '#6366F1', 'color_soft': 'rgba(99, 102, 241, 0.12)'})
     nome = str(m.get('nome', 'Morador')).strip()
     return {
         'id': m_id,
         'nome': nome,
         'initial': nome[0].upper() if nome else 'M',
-        'color': profile['color']
+        'color': profile['color'],
+        'color_soft': profile['color_soft']
     }
 
 
